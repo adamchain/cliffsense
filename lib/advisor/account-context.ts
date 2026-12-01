@@ -4,7 +4,7 @@ import Beneficiary from "@/lib/db/models/Beneficiary";
 import Transaction from "@/lib/db/models/Transaction";
 import { formatPlainUsdFromCents, formatSignedUsd } from "@/lib/format/money";
 import { programLabel } from "@/lib/benefits/program-meta";
-import { qmbIncomeBeforeGeneralExclusionCents } from "@/lib/benefits/qmb-limits";
+import { qmbIncomeBudget } from "@/lib/benefits/qmb-limits";
 import {
   grossMonthlyIncomeCents,
   monthlyIncomeBreakdownCents,
@@ -92,7 +92,15 @@ export async function buildAdvisorAccountContext(
   const breakdown = monthlyIncomeBreakdownCents(txLike, prefix);
   const grossMonthly = grossMonthlyIncomeCents(breakdown);
   const ssiCountable = ssiCountableMonthlyIncomeCents(breakdown, { irweCents });
-  const qmbIncome = qmbIncomeBeforeGeneralExclusionCents(breakdown, { irweCents });
+  const qmbBudget = qmbIncomeBudget({
+    breakdown,
+    programs,
+    deposits: txLike
+      .filter((t) => String(t.date).slice(0, 7) === prefix && t.userCategory === "benefit_deposit")
+      .map((t) => ({ amountCents: t.amountCents, name: t.name || t.merchantName })),
+    irweCents,
+  });
+  const qmbIncome = qmbBudget.splitKnown ? qmbBudget.countableCents : null;
 
   // Category mix for this month (count + summed magnitude).
   const catTotals = new Map<string, { count: number; cents: number }>();
@@ -145,7 +153,9 @@ export async function buildAdvisorAccountContext(
     )}. This $20 subtraction is for these programs only.`,
   );
   lines.push(
-    `- QMB income compared with the published limit: ${formatPlainUsdFromCents(qmbIncome)}. The $20 was NOT subtracted from this figure. The published QMB limit ($1,350 one person / $1,824 a couple in 2026) already includes the $20. Do not tell the user this QMB number reflects a $20 exclusion.`,
+    qmbIncome == null
+      ? "- QMB income: SSDI and a Disabled Adult Child benefit are both enrolled and the deposits are not identified separately. Do not add those deposits together and do not say the person is over QMB. Ask which deposit is own-record SSDI and which is DAC. The published screen ($1,350 one person / $1,824 a couple in 2026) already includes the $20, so do not subtract $20 again. Wages, once identified, subtract the first $65, then impairment-related work expenses, then half of what remains (55 Pa. Code § 140.282)."
+      : `- QMB countable income: ${formatPlainUsdFromCents(qmbIncome)}. Identified DAC deposits left out: ${formatPlainUsdFromCents(qmbBudget.dacExcludedCents)}. Countable wages after $65, then work expenses, then one-half: ${formatPlainUsdFromCents(qmbBudget.earnedCountableCents)}. The $20 was not subtracted. The published QMB screen ($1,350 one person / $1,824 a couple in 2026) already includes it. Do not tell the user this comparison means QMB was lost. The QMB pathway for a DAC benefit is not verified.`,
   );
   if (
     programs.some((p) => String(p).toUpperCase() === "DAC") &&

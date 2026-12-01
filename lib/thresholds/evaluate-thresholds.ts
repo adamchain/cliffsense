@@ -17,7 +17,7 @@ import {
 } from "@/lib/benefits/ssi";
 import { enrolledWorkersWithJobSuccess } from "@/lib/benefits/mawd-limits";
 import { extraHelpIncomeBeforeGeneralExclusionCents } from "@/lib/benefits/extra-help-limits";
-import { qmbIncomeBeforeGeneralExclusionCents } from "@/lib/benefits/qmb-limits";
+import { qmbIncomeBudget } from "@/lib/benefits/qmb-limits";
 import { waiverGrossCountableCents } from "@/lib/benefits/waiver-limits";
 import { ageFromDateOfBirth } from "@/lib/policy/screen";
 import {
@@ -38,7 +38,6 @@ import {
   grossUpEarnedCents,
   ableAccountBalanceCents,
   benefitDepositsInMonth,
-  countableEarnedAfterExclusionsCents,
   countableResourceBalanceCents,
   earnedNetBeforeMonthInYearCents,
   breakdownForProgram,
@@ -515,14 +514,23 @@ export async function evaluateThresholdsForBeneficiary(input: {
       { irweCents },
     ),
     mawdJobSuccess: enrolledWorkersWithJobSuccess(beneficiary.benefitsEnrolled ?? []),
-    qmbIncomeCents: qmbIncomeBeforeGeneralExclusionCents(
-      monthlyIncomeBreakdownCents(txMapped, prefix, { program: "QMB" }),
-      { irweCents },
-    ),
-    qmbEarnedCountableCents: countableEarnedAfterExclusionsCents(
-      monthlyIncomeBreakdownCents(txMapped, prefix, { program: "QMB" }).earnedGrossCents,
-      { irweCents },
-    ),
+    ...(() => {
+      const qmbBreakdown = monthlyIncomeBreakdownCents(txMapped, prefix, { program: "QMB" });
+      const qmbBudget = qmbIncomeBudget({
+        breakdown: qmbBreakdown,
+        programs,
+        deposits: benefitDepositsInMonth(txMapped, prefix, "QMB"),
+        irweCents,
+      });
+      return {
+        qmbIncomeCents: qmbBudget.countableCents,
+        qmbSplitKnown: qmbBudget.splitKnown,
+        qmbUnsplitCents: qmbBudget.unearnedBeforeExclusionCents + qmbBudget.earnedCountableCents,
+        qmbEarnedGrossCents: qmbBudget.earnedGrossCents,
+        qmbDacExcludedCents: qmbBudget.dacExcludedCents,
+        qmbEarnedCountableCents: qmbBudget.earnedCountableCents,
+      };
+    })(),
     dacExcludedCents: dacBenefitCentsToExclude({ programs, deposits: benefitDeposits }),
     extraHelpIncomeCents: extraHelpIncomeBeforeGeneralExclusionCents(
       monthlyIncomeBreakdownCents(txMapped, prefix, { program: "ExtraHelp" }),

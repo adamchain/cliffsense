@@ -304,7 +304,7 @@ export const ELIGIBILITY_LOSS_SCENARIOS: EligibilityLossScenario[] = [
     programs: ["ExtraHelp"],
     trigger: "cliff",
     level: "warning",
-    risk: "2026 Extra Help income must be below $2,015 a month for one person and below $2,725 for a couple. That figure already includes the $20 disregard. SSDI, a DAC benefit, and wages count. Someone with Medicaid, QMB, or SSI gets Extra Help automatically.",
+    risk: "The 2026 full Extra Help individual annual income limit is $23,940, which is $1,995 a month when a monthly comparison is required. Income must be below that amount. A couple income limit is not on file. SSDI, a DAC benefit, and wages count. Someone with Medicaid, QMB, or SSI gets Extra Help automatically.",
     action: "Report the change to SSA by the 10th of the next month.",
     autoDetect: true,
   },

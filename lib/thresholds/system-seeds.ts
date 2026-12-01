@@ -31,7 +31,7 @@ const END_2025 = new Date("2025-12-31T23:59:59.999Z");
  * next month. That is not 10 days from the alert. SSDI and DAC work reports are prompt.
  */
 const PA_REPORTING_NOTE =
-  " Reporting clocks differ by program. A renewal date is not the only deadline. Income, resource, and household changes for SSI, Extra Help, Medicaid, a waiver, MAWD, QMB, and simplified-reporting SNAP are due by the 10th of the month after the change. A November change is due December 10. SSDI and DAC work reports are prompt. A disability review is a separate notice. Extra Help is deemed while Medicaid, SSI, or QMB continues. SNAP PA 564 is a separate form. ESAP households with no earned income do not file PA 564.";
+  " Use this benefit's own reporting clock. A renewal date is not the only deadline, and a date on a notice controls. Do not apply another program's deadline to this benefit.";
 
 /** Suffix appended to every estimated (non-determinative) limit description. */
 const ESTIMATE_NOTE =
@@ -674,14 +674,14 @@ export const SYSTEM_THRESHOLD_SEEDS: SystemThresholdSeed[] = [
     program: "ExtraHelp",
     state: null,
     thresholdType: "monthly_unearned_income",
-    limitCents: 2015_00,
+    limitCents: 1995_00,
     comparison: "lte",
     warnAtPercent: 0.85,
     effectiveFrom: FROM_2026,
     effectiveTo: null,
     label: "Medicare Part D Extra Help (LIS) — monthly income (single, 2026)",
     description:
-      "2026 full Extra Help income must be below $2,015 a month for one person and below $2,725 for a couple. Those amounts already include the $20 disregard, so it is not subtracted again. SSDI, a DAC benefit, and wages count. Someone with Medicaid, QMB, or SSI gets Extra Help automatically." +
+      "The 2026 full Extra Help individual annual income limit is $23,940, which is $1,995 a month when a monthly comparison is required. Income must be below that amount. A couple income limit is not on file. The $20 disregard is already included, so it is not subtracted again. SSDI, a DAC benefit, and wages count. Someone with Medicaid, QMB, or SSI gets Extra Help automatically." +
       ESTIMATE_NOTE,
     sourceUrl: MEDICARE_EXTRA_HELP,
   },

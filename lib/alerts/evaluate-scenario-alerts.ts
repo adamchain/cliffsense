@@ -97,8 +97,16 @@ export type ScenarioEvalInput = {
   mawdCountableCents?: number;
   /** True when Workers with Job Success is recorded on the MAWD enrollment. */
   mawdJobSuccess?: boolean;
-  /** QMB income before the $20 disregard. The published limit already includes that $20. */
+  /** QMB countable income after an identified DAC benefit is removed. Meaningful when qmbSplitKnown is not false. */
   qmbIncomeCents?: number;
+  /** False when SSDI and DAC are both enrolled and no deposit is identified as DAC. */
+  qmbSplitKnown?: boolean;
+  /** Deposit total plus countable wages, used only to decide whether an unsplit case needs review. */
+  qmbUnsplitCents?: number;
+  /** Gross wages before the § 140.282 exclusions. */
+  qmbEarnedGrossCents?: number;
+  /** DAC dollars left out of the QMB figure. */
+  qmbDacExcludedCents?: number;
   /** Earned portion of the QMB figure, after the $65, IRWE, and one-half. */
   qmbEarnedCountableCents?: number;
   /** DAC dollars the waiver and Healthy Horizons calculators actually removed. */
@@ -128,11 +136,13 @@ async function recentlyAlerted(
   scenarioId: string,
   level: string,
   hasFinding: boolean,
+  program?: string,
 ): Promise<boolean> {
   const since = new Date(Date.now() - 7 * 86400000);
   const recent = await Alert.findOne({
     beneficiaryId,
     "dataSnapshot.scenarioId": scenarioId,
+    ...(program ? { "dataSnapshot.programs": [program] } : {}),
     status: { $in: ["new", "acknowledged"] },
     createdAt: { $gte: since },
   })
@@ -292,14 +302,21 @@ export async function evaluateScenarioAlerts(
   if (hasProgram(input.programs, "QMB")) {
     const qmbIncome = input.qmbIncomeCents ?? countable;
     const incomeLimit = qmbIncomeLimitCents(householdSize);
-    const incomeLevel = qmbIncomeAlert(qmbIncome, incomeLimit);
-    if (incomeLevel) {
+    const splitKnown = input.qmbSplitKnown !== false;
+    const screenLevel = splitKnown
+      ? qmbIncomeAlert(qmbIncome, incomeLimit)
+      : qmbIncomeAlert(input.qmbUnsplitCents ?? qmbIncome, incomeLimit);
+    if (screenLevel) {
       const built = qmbIncomeFinding({
         programs: input.programs,
         countableCents: qmbIncome,
         earnedCountableCents: input.qmbEarnedCountableCents ?? 0,
+        earnedGrossCents: input.qmbEarnedGrossCents ?? 0,
+        dacExcludedCents: input.qmbDacExcludedCents ?? 0,
+        unsplitCents: input.qmbUnsplitCents,
+        splitKnown,
         limitCents: incomeLimit,
-        level: incomeLevel,
+        level: screenLevel,
         irweCents: input.irweCents ?? 0,
         monthPrefix: input.monthPrefix,
         observedAt: now,
@@ -317,7 +334,7 @@ export async function evaluateScenarioAlerts(
   if (onExtraHelp && !extraHelpIsAutomatic(input.programs)) {
     const extraHelpIncome = input.extraHelpIncomeCents ?? countable;
     const incomeLimit = extraHelpIncomeLimitCents(householdSize);
-    const incomeLevel = extraHelpIncomeAlert(extraHelpIncome, incomeLimit);
+    const incomeLevel = incomeLimit == null ? null : extraHelpIncomeAlert(extraHelpIncome, incomeLimit);
     if (incomeLevel) consider("extra_help_income", incomeLevel);
     const resourceLimit = extraHelpResourceLimitCents(householdSize);
     const resourceLevel = extraHelpResourceAlert(assets, resourceLimit);
@@ -350,9 +367,7 @@ export async function evaluateScenarioAlerts(
   const wageReportPrograms = wageKind
     ? programsThatMustReportWageChange(input.programs, wageKind, input.snapGrossCents ?? gross, householdSize)
     : [];
-  if (wageReportPrograms.length > 0) {
-    consider("reporting_wage_change_10day");
-  }
+  const wageScenario = ELIGIBILITY_LOSS_SCENARIOS.find((s) => s.id === "reporting_wage_change_10day");
   const otherIn = input.otherInflowCents ?? 0;
   if (
     lumpSumNeedsReport({
@@ -421,6 +436,28 @@ export async function evaluateScenarioAlerts(
     alertIdsCreated.push(createdId);
   }
 
+  if (wageScenario) {
+    for (const program of wageReportPrograms) {
+      if (await recentlyAlerted(input.beneficiaryId, wageScenario.id, wageScenario.level, false, program)) {
+        continue;
+      }
+      const createdId = await insertScenarioAlert({
+        beneficiaryId: input.beneficiaryId,
+        ownerUserId: input.ownerUserId,
+        actorUserId: input.actorUserId,
+        scenario: wageScenario,
+        monthPrefix: input.monthPrefix,
+        earnedGrossCents: earned,
+        ssiCountableCents: input.ssiAdjustedCountableCents ?? countable,
+        maxAssetCents: assets,
+        grossMonthlyCents: gross,
+        programs: [program],
+      });
+      alertsCreated += 1;
+      alertIdsCreated.push(createdId);
+    }
+  }
+
   return { alertsCreated, alertIdsCreated };
 }
 
@@ -457,16 +494,29 @@ export async function emitHouseholdChangeAlert(input: {
   programs: string[];
 }): Promise<Types.ObjectId | null> {
   const scenario = ELIGIBILITY_LOSS_SCENARIOS.find((s) => s.id === "reporting_household_change");
-  if (!scenario || !enrolledFor(scenario, input.programs)) return null;
-  if (await recentlyAlerted(input.beneficiaryId, scenario.id, scenario.level, false)) return null;
-  return insertScenarioAlert({
-    beneficiaryId: input.beneficiaryId,
-    ownerUserId: input.ownerUserId,
-    actorUserId: input.actorUserId,
-    scenario,
-    monthPrefix: new Date().toISOString().slice(0, 7),
-    changeConfidence: "confirmed",
-  });
+  if (!scenario) return null;
+  const targets = [
+    ...new Set(
+      input.programs.filter((program) =>
+        scenario.programs.some((candidate) => enrolledMatchesProgram([program], candidate)),
+      ),
+    ),
+  ];
+  let first: Types.ObjectId | null = null;
+  for (const program of targets) {
+    if (await recentlyAlerted(input.beneficiaryId, scenario.id, scenario.level, false, program)) continue;
+    const created = await insertScenarioAlert({
+      beneficiaryId: input.beneficiaryId,
+      ownerUserId: input.ownerUserId,
+      actorUserId: input.actorUserId,
+      scenario,
+      monthPrefix: new Date().toISOString().slice(0, 7),
+      changeConfidence: "confirmed",
+      programs: [program],
+    });
+    first ??= created;
+  }
+  return first;
 }
 
 async function insertScenarioAlert(input: {

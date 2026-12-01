@@ -3,16 +3,22 @@ import {
   type MonthlyIncomeBreakdown,
 } from "@/lib/thresholds/metrics";
 
-/** 2026 full Extra Help. Income must be below these amounts. They already include the $20 disregard. */
-const EXTRA_HELP_INCOME_ONE_CENTS = 2015_00;
-const EXTRA_HELP_INCOME_COUPLE_CENTS = 2725_00;
+/**
+ * 2026 full Extra Help, individual. The November 17 guardrail states the annual
+ * income limit as $23,940. $1,995 is that amount divided by 12, used only when a
+ * monthly comparison is required. $2,015 and $24,180 are not the 2026 limit.
+ * A couple income limit was not stated in that guardrail and is not stored here.
+ */
+export const EXTRA_HELP_ANNUAL_ONE_CENTS = 23940_00;
+const EXTRA_HELP_INCOME_ONE_CENTS = 1995_00;
 
 /** Resources must be below these amounts. The figures include the burial allowance. */
 const EXTRA_HELP_RESOURCE_ONE_CENTS = 18090_00;
 const EXTRA_HELP_RESOURCE_COUPLE_CENTS = 36100_00;
 
-export function extraHelpIncomeLimitCents(householdSize: number): number {
-  return householdSize >= 2 ? EXTRA_HELP_INCOME_COUPLE_CENTS : EXTRA_HELP_INCOME_ONE_CENTS;
+export function extraHelpIncomeLimitCents(householdSize: number): number | null {
+  if (householdSize >= 2) return null;
+  return EXTRA_HELP_INCOME_ONE_CENTS;
 }
 
 export function extraHelpResourceLimitCents(householdSize: number): number {

@@ -119,3 +119,92 @@ export function programsThatMustReportWageChange(
 function sum(rows: WageDeposit[]): number {
   return rows.reduce((n, d) => n + d.amountCents, 0);
 }
+
+export type WageAlertCopy = {
+  rule: string;
+  deadline: string;
+  cure: string;
+  next: string;
+  appeal: string;
+};
+
+/** Copy for one program's wage alert. It does not mention another program's deadline. */
+export function wageAlertCopy(program: string): WageAlertCopy {
+  const key = programKey(program);
+  const appeal =
+    "If an adverse notice for this program has already been issued, use the appeal date on that notice. This is not an appeal of a different program.";
+  if (key === "SNAP") {
+    return {
+      rule: "This wage alert is for SNAP only. An ordinary raise that stays at or under 130% of the poverty line is not a simplified-reporting event. Income over 130% can be a reporting review. It is not a loss of SNAP. Pennsylvania's screening guide is 200%.",
+      deadline:
+        "When simplified reporting applies, the SNAP report is due by the 10th of the month after the month the line was crossed. This is not 10 days from the alert. A date on a SNAP notice controls.",
+      cure: "Keep the gross pay stubs and review whether this SNAP case has to report the change.",
+      next: "Review SNAP deductions, household members, and the reporting category.",
+      appeal,
+    };
+  }
+  if (key === "QMB") {
+    return {
+      rule: "This wage alert is for QMB only. Countable earned income subtracts the first $65, then impairment-related work expenses, then half of what remains, under 55 Pa. Code § 140.282. The $20 disregard is already inside the published QMB screen. A Disabled Adult Child benefit is not wages.",
+      deadline:
+        "When a QMB report is required, it is due by the 10th of the month after the change. A date on a QMB notice controls. This deadline is only for QMB.",
+      cure: "Keep the gross pay stubs and calculate countable earned income before deciding whether QMB requires a report.",
+      next: "Confirm the QMB category before treating the published screen as exceeded.",
+      appeal,
+    };
+  }
+  if (key === "SSI") {
+    return {
+      rule: "This wage alert is for SSI only. Countable earned income uses the $20 general exclusion if it was not already used, then the $65 exclusion, impairment-related work expenses, and half of the remainder.",
+      deadline: "Report the change to SSA by the 10th of the month after the change. A date on an SSI notice controls.",
+      cure: "Keep the gross pay stubs and project the SSI cash benefit from countable income.",
+      next: "Project the SSI cash benefit from countable income.",
+      appeal,
+    };
+  }
+  if (key === "SSDI" || key === "DAC") {
+    return {
+      rule: `This wage alert is for ${key} only. Work activity is compared with the trial-work and substantial-gainful-activity amounts for this Title II benefit. Those amounts are not a QMB or SNAP income limit.`,
+      deadline:
+        "Report work and earnings to SSA promptly. There is no fixed 10th-of-the-month wage calendar for this Title II benefit.",
+      cure: "Keep the pay stubs and the trial-work count for this benefit.",
+      next: "Keep pay stubs and the trial-work count.",
+      appeal,
+    };
+  }
+  if (key === "EXTRAHELP" || key === "LIS" || key.includes("EXTRA")) {
+    return {
+      rule: "This wage alert is for Extra Help only. The 2026 individual annual income limit is $23,940. Someone with Medicaid, QMB, or SSI already has Extra Help and does not file a separate application.",
+      deadline: "An Extra Help-only case reports the change to SSA by the 10th of the next month.",
+      cure: "Keep the pay stubs. Someone who already has Medicaid, QMB, or SSI does not file a separate Extra Help application.",
+      next: "This follow-up is for Extra Help only.",
+      appeal,
+    };
+  }
+  if (key === "MAWD") {
+    return {
+      rule: "This wage alert is for MAWD only. Countable income uses the $20 general exclusion, the $65 exclusion, impairment-related work expenses, and half of the remaining earned income.",
+      deadline: "Report the change to the County Assistance Office by the 10th of the month after the change. This clock is for MAWD only.",
+      cure: "Keep the pay stubs and confirm whether Workers with Job Success is the recorded MAWD band.",
+      next: "Workers with Job Success uses a different income band.",
+      appeal,
+    };
+  }
+  if (key.startsWith("MEDICAID")) {
+    return {
+      rule: `This wage alert is for ${program} only. It does not decide SNAP, SSI, SSDI, QMB, or Extra Help.`,
+      deadline:
+        "Report the change to the County Assistance Office by the 10th of the month after the change. A date on this program's notice controls.",
+      cure: "Keep the pay stubs and report this change only for this program.",
+      next: `If this ${program} category cannot continue, review that category's own next step.`,
+      appeal,
+    };
+  }
+  return {
+    rule: `This wage alert is for ${program} only. The wage change is not a finding about any other enrolled benefit.`,
+    deadline: "Use the reporting date for this program. A date on its notice controls. Do not borrow another program's clock.",
+    cure: "Keep the pay stubs and report this change only for this program.",
+    next: `If this ${program} category cannot continue, review that program's own next step.`,
+    appeal,
+  };
+}

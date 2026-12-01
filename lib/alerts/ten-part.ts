@@ -1,4 +1,4 @@
-import type { AlertPlaybook } from "@/lib/alerts/alert-playbook";
+import { scopedPlaybookCopy, type AlertPlaybook } from "@/lib/alerts/alert-playbook";
 import type { FinancialFinding } from "@/lib/alerts/financial-finding";
 import { ruleForProgram, reportingDueDate } from "@/lib/reporting/program-rules";
 import { isCurrentRule, ruleStatusLine, stampForPlaybook, type RuleStamp } from "@/lib/rules/stamp";
@@ -161,6 +161,7 @@ export function composeTenPart(input: {
 
   const finding = input.financialFinding;
   const noticeWins = actionConfidence === "confirmed";
+  const scoped = scopedPlaybookCopy(input.playbook, programs);
   return {
     whatChanged: finding
       ? finding.whatChanged
@@ -170,10 +171,10 @@ export function composeTenPart(input: {
     changeConfidence: input.changeConfidence,
     affectedBenefits: programs.map((program) => ({
       program,
-      analysis: finding ? finding.whatCounts : `${input.playbook.triggeringRule} ${REVIEW}`,
+      analysis: finding ? finding.whatCounts : `${scoped.triggeringRule} ${REVIEW}`,
       rule: stampForPlaybook(input.playbook.id, program),
     })),
-    whyItMatters: finding ? finding.riskText : `${input.playbook.triggeringRule} ${REVIEW}`,
+    whyItMatters: finding ? finding.riskText : `${scoped.triggeringRule} ${REVIEW}`,
     actionDate: finding && !noticeWins
       ? {
           label: finding.whatToDo,
@@ -182,7 +183,7 @@ export function composeTenPart(input: {
           confidence: finding.deadlineConfidence,
         }
       : {
-          label: input.playbook.effectiveDateNote,
+          label: scoped.effectiveDateNote,
           iso: actionIso,
           source: actionSource,
           confidence: actionConfidence,
@@ -199,7 +200,7 @@ export function composeTenPart(input: {
       phone: primary?.phone ?? null,
       note: channelLines.join("\n"),
     },
-    alternativePathway: input.playbook.alternativePathway,
+    alternativePathway: scoped.alternativePathway,
     proofToRetain:
       "Keep the receipt, confirmation number, copy, mailing proof, or screenshot, and link that file on this case. Bene-Watch does not file with an agency.",
     followUp: {
@@ -211,7 +212,7 @@ export function composeTenPart(input: {
       appealDeadline: null,
       continuedBenefitsDeadline: null,
       source: "none",
-      note: input.playbook.appealNote,
+      note: scoped.appealNote,
     },
   };
 }

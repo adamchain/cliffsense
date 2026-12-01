@@ -48,6 +48,20 @@ describe("alert playbooks", () => {
     expect(email).not.toMatch(/Informational only/);
   });
 
+  it("keeps a SNAP alert on SNAP and a wage alert on one program", () => {
+    const elderly = playbookEmailParagraphs(ALERT_PLAYBOOKS.snap_elderly_resources!).join("\n");
+    expect(elderly).toMatch(/Program requiring review: SNAP/);
+    expect(elderly).not.toMatch(/Medicaid|QMB|SSDI|within 10 days/i);
+    const snapWage = playbookEmailParagraphs(ALERT_PLAYBOOKS.reporting_wage_change_10day!, ["SNAP"]).join("\n");
+    expect(snapWage).toMatch(/SNAP only/);
+    expect(snapWage).toMatch(/130%/);
+    expect(snapWage).toMatch(/200%/);
+    expect(snapWage).not.toMatch(/SSI|Medicaid|QMB|SSDI/i);
+    const qmbWage = playbookEmailParagraphs(ALERT_PLAYBOOKS.reporting_wage_change_10day!, ["QMB"]).join("\n");
+    expect(qmbWage).toMatch(/55 Pa\. Code/);
+    expect(qmbWage).not.toMatch(/SNAP only/);
+  });
+
   it("keeps verification on the notice date and appeal clocks off the overpayment plan", () => {
     expect(ALERT_PLAYBOOKS.verification_request?.effectiveDateNote).toMatch(/verification notice/i);
     expect(ALERT_PLAYBOOKS.verification_request?.closureCodes).toBeUndefined();

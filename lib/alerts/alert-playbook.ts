@@ -1,5 +1,7 @@
 import { CLOSURE_CODE_NOTES, personaById } from "@/lib/alerts/eligibility-loss-personas";
 import { ELIGIBILITY_LOSS_SCENARIOS } from "@/lib/alerts/eligibility-loss-scenarios";
+import { wageAlertCopy } from "@/lib/alerts/wage-change";
+import { ruleForProgram } from "@/lib/reporting/program-rules";
 
 export type ClosureCode = "042" | "440" | "474";
 
@@ -27,7 +29,19 @@ export type AlertPlaybook = {
 };
 
 export const REPORT_BY_10TH =
-  "The reporting clock depends on the program. SSI, Extra Help, Medicaid, waiver, MAWD, QMB, and simplified-reporting SNAP changes are due by the 10th of the month after the change. A November change is due December 10. That is not 10 days from the alert. A disability review is a separate notice. SSDI and DAC work reports are prompt. Extra Help is deemed while Medicaid, SSI, or QMB continues. A SNAP PA 564 date is separate. A notice with its own due date controls.";
+  "Use the reporting clock for the program named on this alert. Do not borrow another program's deadline. A notice with its own due date controls.";
+
+const SNAP_ONLY_CLOCK =
+  "This deadline is for SNAP only. When simplified reporting applies, a report is due by the 10th of the month after the change. This is not 10 days from the alert. A date on a SNAP notice controls.";
+
+const SNAP_ONLY_NEXT =
+  "If the monthly SNAP amount may change, review the 20% earned-income deduction, medical expenses over $35, shelter, and household members. This follow-up is for SNAP only.";
+
+const SNAP_ONLY_APPEAL =
+  "Appeal instructions apply only after a SNAP notice is issued, and only for the appeal date on that notice. This is not an appeal of another program.";
+
+export const DEFAULT_ALTERNATIVE_PATHWAY =
+  "Screen for another Medicaid category (including MAWD or a waiver), a Medicare Savings Program, Marketplace coverage, or SNAP adjustments before the current benefit ends.";
 
 export const APPEAL_AND_CONTINUE =
   "If an adverse notice has already issued, appeal by the date on that notice. Request continued cash, medical coverage, or services by any shorter continuation deadline on the same notice — it is often earlier than the appeal deadline. File a new application in parallel if reopening is uncertain.";
@@ -60,9 +74,7 @@ function pb(
     effectiveDateNote: extra.effectiveDateNote ?? REPORT_BY_10TH,
     cureAction,
     documents: extra.documents ?? DEFAULT_DOCS,
-    alternativePathway:
-      extra.alternativePathway ??
-      "Screen for another Medicaid category (including MAWD or a waiver), a Medicare Savings Program, Marketplace coverage, or SNAP adjustments before the current benefit ends.",
+    alternativePathway: extra.alternativePathway ?? DEFAULT_ALTERNATIVE_PATHWAY,
     appealNote: extra.appealNote ?? APPEAL_AND_CONTINUE,
     personaId: extra.personaId,
     closureCodes: extra.closureCodes,
@@ -444,7 +456,7 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
     "qmb_income_resources",
     "QMB — Income change requires review",
     ["QMB"],
-    "QMB uses countable income, not the total deposited. The published screen already includes the $20 exclusion, so it is not subtracted again. Own-record SSDI, a Disabled Adult Child benefit, wages, and other income are counted separately. A waiver DAC exclusion does not automatically apply. The QMB category has to be known before any limit is treated as exceeded.",
+    "QMB uses countable income, not the total deposited. The published screen already includes the $20 exclusion, so it is not subtracted again. An identified Disabled Adult Child deposit is left out; if SSDI and DAC are both enrolled and neither deposit is named, the deposits are not added together. Wages follow 55 Pa. Code § 140.282: subtract the first $65, then impairment-related work expenses, then half of what remains. That DAC treatment is not verified for every QMB pathway. The category has to be known before any limit is treated as exceeded.",
     "Review the income change and whether this QMB category requires a report. If a report is required, it is due by the 10th of the month after the change. Confirm the date on the current QMB notice. This is about QMB only.",
     {
       personaId: "george_gift_qmb_lis",
@@ -480,7 +492,7 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
     "extra_help_income",
     "Medicare Extra Help income limit",
     ["ExtraHelp"],
-    "2026 Extra Help income must be below $2,015 a month for one person and below $2,725 for a couple. That figure already includes the $20 disregard. SSDI, a DAC benefit, and wages count. Someone with Medicaid, QMB, or SSI gets Extra Help automatically.",
+    "The 2026 full Extra Help individual annual income limit is $23,940, which is $1,995 a month when a monthly comparison is required. Income must be below that amount. A couple income limit is not on file. SSDI, a DAC benefit, and wages count. Someone with Medicaid, QMB, or SSI gets Extra Help automatically.",
     "Report the change to SSA by the 10th of the next month.",
     { personaId: "george_gift_qmb_lis" },
   ),
@@ -505,7 +517,7 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
       effectiveDateNote:
         "This 200% screening guide does not set a reporting date. A date on a SNAP notice controls.",
       alternativePathway:
-        "If SNAP cannot continue, review SNAP deductions, household members, and the traditional net-income test. An adverse SNAP notice is reviewed on its own. Do not use this alert to screen Medicaid or Medicare.",
+        "If SNAP cannot continue, review SNAP deductions, household members, and the traditional net-income test. An adverse SNAP notice is reviewed on its own.",
       appealNote:
         "If a SNAP notice has already been issued, use the appeal date on that notice. A shorter continued-benefit date on the same SNAP notice is separate. This appeal path is for SNAP only.",
     },
@@ -523,7 +535,7 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
       alternativePathway:
         "If the monthly SNAP amount may change, review the 20% earned-income deduction, medical expenses over $35, and shelter costs. This follow-up is for SNAP only.",
       appealNote:
-        "Appeal instructions apply only after a SNAP notice is issued, and only for the date on that notice. This is not an appeal of cash assistance, Medicaid, or another program.",
+        "Appeal instructions apply only after a SNAP notice is issued, and only for the date on that notice. This is not an appeal of another program.",
     },
   ),
 
@@ -533,6 +545,11 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
     ["SNAP"],
     "Most households at or under 200% FPL have no SNAP resource test. $4,750 applies when a member is age 60 or older, or disabled, and gross income is already over the household's 200% line.",
     "Confirm age or disability and the gross-income figure before moving savings. Ordinary checking balances while the household is at or under 200% are not a SNAP resource limit.",
+    {
+      effectiveDateNote: SNAP_ONLY_CLOCK,
+      alternativePathway: SNAP_ONLY_NEXT,
+      appealNote: SNAP_ONLY_APPEAL,
+    },
   ),
 
   snap_gambling_winnings: pb(
@@ -541,6 +558,12 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
     ["SNAP"],
     "Winnings of $4,750 or more from a single lottery or gambling game must be reported within 10 days of receipt and can end SNAP even when the household is otherwise under 200% FPL. That clock is separate from the 10th-of-the-month income report.",
     "Report the winnings to COMPASS within 10 days of receipt. Keep the ticket, payout record, and any statement showing how much is still left.",
+    {
+      effectiveDateNote:
+        "Report the winnings within 10 days of receiving them. That clock starts on the day of receipt and is only for SNAP. It is not the 10th-of-the-month income report and it is not another program's deadline.",
+      alternativePathway: SNAP_ONLY_NEXT,
+      appealNote: SNAP_ONLY_APPEAL,
+    },
   ),
 
   snap_sar_renewal: pb(
@@ -551,6 +574,10 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
     "Submit the form named on the notice by the date printed on that notice. Do not calculate a SAR due date from the renewal. Upload the proof that form asks for, then confirm the County Assistance Office received this obligation only.",
     {
       closureCodes: ["440", "474"],
+      effectiveDateNote:
+        "Use the date printed on the PA 564 or recertification notice. Do not calculate that date from another program's reporting clock.",
+      alternativePathway: SNAP_ONLY_NEXT,
+      appealNote: SNAP_ONLY_APPEAL,
       documents: [
         "Semi-annual report or recertification notice",
         "Income, household, and shelter proof",
@@ -569,6 +596,8 @@ export const ALERT_PLAYBOOKS: Record<string, AlertPlaybook> = {
     {
       personaId: "walter_snap_age_limit",
       effectiveDateNote: VERIFY_FUTURE_POLICY,
+      alternativePathway: SNAP_ONLY_NEXT,
+      appealNote: SNAP_ONLY_APPEAL,
       closureCodes: ["440", "474"],
     },
   ),
@@ -753,19 +782,70 @@ export function closureCodeNotes(playbook: AlertPlaybook): { code: ClosureCode; 
   return (playbook.closureCodes ?? []).map((code) => ({ code, note: CLOSURE_CODE_NOTES[code] }));
 }
 
-export function playbookEmailParagraphs(playbook: AlertPlaybook, programs?: string[]): string[] {
+function programKey(program: string): string {
+  return program.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function scopedPlaybookCopy(
+  playbook: AlertPlaybook,
+  programs?: string[],
+): {
+  programs: string[];
+  triggeringRule: string;
+  effectiveDateNote: string;
+  cureAction: string;
+  alternativePathway: string;
+  appealNote: string;
+} {
   const named = programs?.length ? programs : playbook.programs;
-  const programLine = named.length ? named.join(", ") : "See enrolled programs";
+  const snapOnly = named.length > 0 && named.every((program) => programKey(program) === "SNAP");
+  let triggeringRule = playbook.triggeringRule;
+  let effectiveDateNote = playbook.effectiveDateNote;
+  let cureAction = playbook.cureAction;
+  let alternativePathway = playbook.alternativePathway;
+  let appealNote = playbook.appealNote;
+  if (named.length === 1 && playbook.id === "reporting_wage_change_10day") {
+    const copy = wageAlertCopy(named[0] ?? "");
+    triggeringRule = copy.rule;
+    effectiveDateNote = copy.deadline;
+    cureAction = copy.cure;
+    alternativePathway = copy.next;
+    appealNote = copy.appeal;
+  } else if (snapOnly && playbook.effectiveDateNote === REPORT_BY_10TH) {
+    effectiveDateNote = SNAP_ONLY_CLOCK;
+  } else if (named.length === 1 && playbook.effectiveDateNote === REPORT_BY_10TH) {
+    const rule = ruleForProgram(named[0] ?? "");
+    if (rule) effectiveDateNote = `${rule.deadlineNote} This deadline is for ${named[0]} only.`;
+  } else if (named.length > 1 && playbook.effectiveDateNote === REPORT_BY_10TH) {
+    effectiveDateNote = named
+      .map((program) => {
+        const rule = ruleForProgram(program);
+        return rule ? `${rule.short}: ${rule.deadlineNote}` : `${program}: use the date on that program's notice.`;
+      })
+      .join(" ");
+  }
+  if (snapOnly && playbook.alternativePathway === DEFAULT_ALTERNATIVE_PATHWAY) {
+    alternativePathway = SNAP_ONLY_NEXT;
+  }
+  if (snapOnly && playbook.appealNote === APPEAL_AND_CONTINUE) {
+    appealNote = SNAP_ONLY_APPEAL;
+  }
+  return { programs: named, triggeringRule, effectiveDateNote, cureAction, alternativePathway, appealNote };
+}
+
+export function playbookEmailParagraphs(playbook: AlertPlaybook, programs?: string[]): string[] {
+  const scoped = scopedPlaybookCopy(playbook, programs);
+  const programLine = scoped.programs.length ? scoped.programs.join(", ") : "See enrolled programs";
   const docs = playbook.documents.join("; ");
   const paras = [
     `${playbook.title}`,
     `Program requiring review: ${programLine}`,
-    `Triggering rule: ${playbook.triggeringRule}`,
-    `Deadline: ${playbook.effectiveDateNote}`,
-    `What to do: ${playbook.cureAction}`,
+    `Triggering rule: ${scoped.triggeringRule}`,
+    `Deadline: ${scoped.effectiveDateNote}`,
+    `What to do: ${scoped.cureAction}`,
     `Documents: ${docs}`,
-    `If this category cannot continue: ${playbook.alternativePathway}`,
-    `Appeal / continued benefits: ${playbook.appealNote}`,
+    `If this category cannot continue: ${scoped.alternativePathway}`,
+    `Appeal / continued benefits: ${scoped.appealNote}`,
   ];
   const codes = closureCodeNotes(playbook);
   if (codes.length) {

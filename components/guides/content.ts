@@ -72,7 +72,7 @@ const LIMITS_TABLE: Block = {
     ["HCBS / CHC", "$2,982 gross · $8,000 resources", "Income equal to the limit still qualifies. Neither limit is used when the person receives SSI."],
     ["MAWD", "$3,325 / $4,509 countable", "One person / two. Resources are $10,000 or less. Workers with Job Success uses 600% of poverty and does not use the $10,000 cap."],
     ["QMB", "$1,350 / $1,824 income", "One person / a couple. Resources are $9,950 or $14,910. Keeping QMB deems Extra Help."],
-    ["Extra Help", "Below $2,015 / $2,725 income", "One person / a couple. Resources must be below $18,090 or $36,100. Automatic while Medicaid, QMB, or SSI continues."],
+    ["Extra Help", "Below $23,940 a year", "One person, $1,995 a month. A couple income limit is not on file. Resources must be below $18,090 or $36,100. Automatic while Medicaid, QMB, or SSI continues."],
     ["SNAP", "200% of poverty, gross", "Broad-based categorical eligibility for most Pennsylvania households, with no asset test. The dollar line depends on household size."],
     ["ABLE", "First $100,000 excluded", "Excluded from the SSI resource limit. A housing withdrawal still needs to be spent in the same calendar month."],
   ],

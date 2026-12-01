@@ -8,7 +8,7 @@ import {
   waiverIncomeFinding,
 } from "@/lib/alerts/financial-finding";
 import { composeTenPart } from "@/lib/alerts/ten-part";
-import { qmbIncomeBeforeGeneralExclusionCents } from "@/lib/benefits/qmb-limits";
+import { qmbIncomeBudget } from "@/lib/benefits/qmb-limits";
 
 const OBSERVED = new Date("2026-11-02T15:00:00.000Z");
 
@@ -16,7 +16,9 @@ describe("financial alert findings", () => {
   it("does not treat a waiver DAC exclusion as a QMB result", () => {
     const built = qmbIncomeFinding({
       programs: ["QMB", "DAC", "SSDI", "MedicaidWaiver"],
-      countableCents: 2077_60,
+      countableCents: 0,
+      unsplitCents: 2077_60,
+      splitKnown: false,
       earnedCountableCents: 100_00,
       limitCents: 1350_00,
       level: "breach",
@@ -164,14 +166,42 @@ describe("financial alert findings", () => {
     expect(parts.affectedBenefits[0]?.analysis).not.toMatch(/separate from full Medicaid/);
   });
 
-  it("still counts every benefit deposit in the QMB calculator", () => {
-    expect(
-      qmbIncomeBeforeGeneralExclusionCents({
+  it("does not add an unidentified SSDI deposit and a DAC deposit into one QMB figure", () => {
+    const budget = qmbIncomeBudget({
+      breakdown: {
         earnedNetCents: 0,
         earnedGrossCents: 0,
         benefitCents: 1140_00 + 1109_00,
         otherCents: 0,
-      }),
-    ).toBe(2249_00);
+      },
+      programs: ["QMB", "SSDI", "DAC"],
+      deposits: [
+        { amountCents: 1140_00, name: "SSA" },
+        { amountCents: 1109_00, name: "SSA" },
+      ],
+    });
+    expect(budget.splitKnown).toBe(false);
+    expect(budget.countableCents).toBe(0);
+  });
+
+  it("leaves a named DAC benefit out and applies the earned-income steps to wages", () => {
+    const budget = qmbIncomeBudget({
+      breakdown: {
+        earnedNetCents: 1000_00,
+        earnedGrossCents: 1000_00,
+        benefitCents: 1140_00 + 900_00,
+        otherCents: 0,
+      },
+      programs: ["QMB", "SSDI", "DAC"],
+      deposits: [
+        { amountCents: 1140_00, name: "SSDI" },
+        { amountCents: 900_00, name: "DAC Disabled Adult Child" },
+      ],
+      irweCents: 100_00,
+    });
+    expect(budget.splitKnown).toBe(true);
+    expect(budget.dacExcludedCents).toBe(900_00);
+    expect(budget.earnedCountableCents).toBe(417_50);
+    expect(budget.countableCents).toBe(1140_00 + 417_50);
   });
 });

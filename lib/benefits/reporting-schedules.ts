@@ -286,7 +286,7 @@ export const REPORTING_SCHEDULES: Record<string, ProgramSchedule> = {
       {
         title: "Income, resources, household & marital-status changes",
         detail:
-          "2026 Extra Help income must be below $2,015 a month for one person and below $2,725 for a couple. Resources must be below $18,090 or $36,100. Someone with Medicaid, QMB, or SSI gets Extra Help automatically.",
+          "The 2026 full Extra Help individual annual income limit is $23,940 ($1,995 a month). A couple income limit is not on file. Resources must be below $18,090 or $36,100. Someone with Medicaid, QMB, or SSI gets Extra Help automatically.",
         deadline: "By the 10th of the month after the change",
       },
     ],

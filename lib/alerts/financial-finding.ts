@@ -27,7 +27,7 @@ export type FinancialRisk =
 export type DeadlineConfidence = "confirmed" | "estimated" | "unknown";
 
 /** Bump when alert wording or the reporting date rule changes, so an open alert is replaced. */
-export const FINANCIAL_RULE_VERSION = "2026-11-13.3";
+export const FINANCIAL_RULE_VERSION = "2026-12-01.1";
 
 export type FinancialFinding = {
   whatChanged: string;
@@ -196,14 +196,21 @@ function irweLine(irweCents: number): string {
 }
 
 /**
- * QMB income. A DAC exclusion used for the waiver or Healthy Horizons is not
- * applied here. The published screen is not a finding that QMB was lost.
- * The category and the SSDI-versus-DAC split have to be known first.
+ * QMB income review. Identified DAC dollars are left out of the figure.
+ * An unlabeled SSDI-plus-DAC pair is not compared with the published screen.
+ * The screen is not a finding that QMB was lost. The category still has to be known.
+ * Wages use 55 Pa. Code § 140.282. The $20 is already inside the published screen.
  */
 export function qmbIncomeFinding(input: {
   programs: string[];
   countableCents: number;
   earnedCountableCents: number;
+  earnedGrossCents?: number;
+  dacExcludedCents?: number;
+  /** Benefit deposits plus countable wages before a split. Shown only as an amount that was not used. */
+  unsplitCents?: number;
+  /** False when SSDI and DAC are both enrolled and no deposit was identified as DAC. */
+  splitKnown?: boolean;
   limitCents: number;
   level: "warning" | "breach";
   irweCents: number;
@@ -211,29 +218,55 @@ export function qmbIncomeFinding(input: {
   observedAt: Date;
 }): { finding: FinancialFinding; level: "warning" | "breach" } {
   const onDac = enrolled(input.programs, "DAC");
-  const wagesAlonePastScreen = input.earnedCountableCents > input.limitCents;
-  const formula =
-    `The stored addition is ${money(input.countableCents)}. The published QMB screen for this household is ${money(input.limitCents)}. That screen already includes the $20 general exclusion, so the $20 is not subtracted again. The addition counts every benefit deposit and other income, then earned income after the $65 exclusion, recorded work expenses, and one-half. It does not identify own-record SSDI separately from a Disabled Adult Child benefit.`;
+  const onSsdi = enrolled(input.programs, "SSDI");
+  const splitKnown = input.splitKnown ?? !(onDac && onSsdi);
+  const dacExcluded = Math.max(0, input.dacExcludedCents ?? 0);
+  const earnedGross = Math.max(0, input.earnedGrossCents ?? 0);
+  const wageSteps =
+    earnedGross > 0
+      ? ` Gross wages are ${money(earnedGross)}. Under 55 Pa. Code § 140.282, countable earned income subtracts the first $65, then impairment-related work expenses of ${money(input.irweCents)}, then half of what remains, which is ${money(input.earnedCountableCents)}.`
+      : " No gross wages were in this figure.";
+  const screen = `The published QMB screen for this household is ${money(input.limitCents)}. That screen already includes the $20 general exclusion, so the $20 is not subtracted again.`;
+  let formula: string;
+  let exclusionNote: string;
+  if (!splitKnown) {
+    formula = `${screen} SSDI and a Disabled Adult Child benefit are both enrolled, and no deposit is named as the Disabled Adult Child benefit. Those benefit deposits were not added together and were not compared with the published screen. ${wageSteps} The QMB pathway for a Disabled Adult Child benefit is not verified.`;
+    exclusionNote =
+      "The waiver DAC exclusion was not applied because the SSDI deposit and the DAC deposit were not identified separately.";
+  } else if (dacExcluded > 0) {
+    formula = `${screen} A deposit identified as a Disabled Adult Child benefit, ${money(dacExcluded)}, was left out. The remaining counted amount is ${money(input.countableCents)}.${wageSteps} Leaving that deposit out is the waiver and Healthy Horizons treatment. It is not verified for this QMB pathway, so this is not a determination that QMB was lost.`;
+    exclusionNote =
+      "An identified DAC benefit was left out of the QMB figure. That treatment is not verified for this QMB pathway.";
+  } else {
+    formula = `${screen} The counted amount is ${money(input.countableCents)}. It is own-record benefit deposits and other income, plus earned income after the $65 exclusion, recorded work expenses, and one-half.${wageSteps} ${
+      onDac
+        ? "DAC is enrolled without SSDI, so benefit deposits that are not named as SSDI were left out. The QMB category is still not recorded."
+        : "DAC is not an enrolled program, so no DAC exclusion was applied. The QMB category on this case is still not recorded."
+    }`;
+    exclusionNote = onDac
+      ? "Unnamed benefit deposits were left out because DAC is enrolled and SSDI is not. The QMB pathway is not verified."
+      : "No DAC exclusion was applied. DAC is not an enrolled program.";
+  }
+  const pastScreen = splitKnown && input.countableCents > input.limitCents;
   return {
     level: "warning",
     finding: composeFinancialFinding({
       program: "QMB",
       monthPrefix: input.monthPrefix,
-      detectedCents: input.countableCents,
-      detectedLabel: "the stored QMB addition",
-      formula: `${formula} ${
-        onDac
-          ? "A DAC benefit is left out of the waiver special-income limit and of Healthy Horizons. That exclusion is not applied here. This case does not record whether QMB is categorically needy, Medicare cost-sharing, or Disabled Adult Child buy-in."
-          : "DAC is not an enrolled program, so no DAC exclusion was applied. The QMB category on this case is still not recorded."
-      }${
-        wagesAlonePastScreen
-          ? ` Earned income after the earned-income steps is ${money(input.earnedCountableCents)}, which is past the published screen. That fact still does not identify the QMB pathway.`
+      detectedCents: splitKnown ? input.countableCents : Math.max(0, input.unsplitCents ?? 0),
+      detectedLabel: splitKnown
+        ? "QMB countable income"
+        : "Social Security deposits that were not split and were not counted",
+      formula: `${formula}${
+        pastScreen
+          ? " The counted amount is past the published screen. That is a review of the calculation, not a finding that QMB ended."
           : ""
       }`,
-      exclusions: [irweLine(input.irweCents), "The waiver DAC exclusion was not applied to this QMB figure."],
+      exclusions: [irweLine(input.irweCents), exclusionNote],
       risk: "insufficient_information",
-      riskDetail:
-        "Additional information is needed. The published screen is not a determination that QMB income was exceeded.",
+      riskDetail: splitKnown
+        ? "Additional information is needed. The published screen is not a determination that QMB income was exceeded."
+        : "Additional information is needed. The SSDI and Disabled Adult Child deposits have to be identified before any QMB income comparison.",
       action:
         "Review the income change and whether it must be reported for this QMB category. Confirm the pathway and any Disabled Adult Child protection before acting. If a report is required, it is due by the 10th of the month after the change, not 10 days after this alert. A date on a QMB notice controls.",
       deadline: clockDeadline(
@@ -505,29 +538,37 @@ export function extraHelpIncomeFinding(input: {
   level: "warning" | "breach";
 }): FinancialFinding {
   const limit = extraHelpIncomeLimitCents(input.householdSize);
-  const crossed = input.level === "breach";
+  const crossed = input.level === "breach" && limit != null;
   return composeFinancialFinding({
     program: "ExtraHelp",
     monthPrefix: input.monthPrefix,
     detectedCents: input.countableCents,
     detectedLabel: "Extra Help income",
     formula:
-      "Extra Help income counts benefit deposits, including a DAC benefit, other income, and earned income after the $65 exclusion, recorded work expenses, and one-half. The $20 general exclusion is already inside the published limit and is not subtracted again. The waiver DAC exclusion is not used.",
+      limit == null
+        ? "The November 17 guardrail states the 2026 full Extra Help individual annual income limit as $23,940. A couple income limit was not stated there, so this household is not compared with a couple figure."
+        : "The 2026 full Extra Help individual annual income limit is $23,940, which is $1,995 a month when a monthly comparison is required. Income must be below that amount. Extra Help income counts benefit deposits, including a DAC benefit, other income, and earned income after the $65 exclusion, recorded work expenses, and one-half. The $20 general exclusion is already inside the published limit and is not subtracted again. The waiver DAC exclusion is not used.",
     exclusions: [irweLine(input.irweCents)],
-    risk: crossed ? "potential_ineligibility" : "reporting_obligation",
-    riskDetail: crossed
-      ? "Counted income has reached the stored Extra Help income limit. The person must be below it."
-      : "Counted income is inside the watch band and is still below the stored limit.",
+    risk: limit == null ? "insufficient_information" : crossed ? "potential_ineligibility" : "reporting_obligation",
+    riskDetail:
+      limit == null
+        ? "A couple Extra Help income limit is not on file, so this alert does not say the household is over Extra Help."
+        : crossed
+          ? "Counted income has reached the stored Extra Help income limit. The person must be below it."
+          : "Counted income is inside the watch band and is still below the stored limit.",
     action:
       "Report this income change to SSA. Someone who has Medicaid, QMB, or SSI gets Extra Help automatically and does not file a separate Extra Help application.",
     deadline: clockDeadline("ExtraHelp", input.observedAt, "An Extra Help-only case reports income changes to SSA by the 10th of the next month."),
-    comparison: {
-      countableCents: input.countableCents,
-      limitCents: limit,
-      limitLabel: "Extra Help income limit",
-      crossed,
-      boundary: "Income must be below this limit. An amount equal to the limit has reached it.",
-    },
+    comparison:
+      limit == null
+        ? undefined
+        : {
+            countableCents: input.countableCents,
+            limitCents: limit,
+            limitLabel: "Extra Help income limit",
+            crossed,
+            boundary: "Income must be below this limit. An amount equal to the limit has reached it.",
+          },
   });
 }
 

@@ -140,7 +140,7 @@ const META: Record<string, ProgramMeta> = {
     fullName: "Medicare Part D Extra Help (Low-Income Subsidy)",
     agency: "Social Security Administration",
     blurb:
-      "Helps pay Medicare Part D prescription costs. 2026 income must be below $2,015 a month for one person and below $2,725 for a couple. Resources must be below $18,090 or $36,100. Automatic if you have Medicaid, QMB, or SSI.",
+      "Helps pay Medicare Part D prescription costs. The 2026 individual annual income limit is $23,940 ($1,995 a month). A couple income limit is not on file. Resources must be below $18,090 or $36,100. Automatic if you have Medicaid, QMB, or SSI.",
     reporting:
       "Medicaid, SSI, or QMB, SLMB, or QI deems Extra Help, so there is no separate application while that benefit continues. An Extra Help-only case reports its own changes to SSA. That report does not renew Medicaid or QMB.",
     officialUrl: "https://www.ssa.gov/medicare/part-d-extra-help",

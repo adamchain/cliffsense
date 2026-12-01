@@ -70,7 +70,7 @@ export default function ResourcesPage() {
       <RefTable
         title="Medicare Part D Extra Help (LIS) — 2026"
         rows={[
-          { label: "Monthly income", value: "$2,015 / mo", note: "One person. A couple must be below $2,725. The $20 disregard is already included. Reaching the limit does not qualify." },
+          { label: "Annual income", value: "$23,940 / yr", note: "One person, $1,995 a month. A couple income limit is not on file. The $20 disregard is already included. Reaching the limit does not qualify." },
           { label: "Resource (asset) limit", value: "$18,090", note: "One person. A couple must be below $36,100. Automatic with Medicaid, QMB, or SSI." },
         ]}
       />

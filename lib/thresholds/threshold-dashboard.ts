@@ -23,7 +23,7 @@ import {
   extraHelpResourceLimitCents,
 } from "@/lib/benefits/extra-help-limits";
 import { magiAdultAgeApplies, magiAdultIncomeLimitCents } from "@/lib/benefits/magi-limits";
-import { qmbIncomeBeforeGeneralExclusionCents, qmbIncomeLimitCents, qmbResourceLimitCents } from "@/lib/benefits/qmb-limits";
+import { qmbIncomeBudget, qmbIncomeLimitCents, qmbResourceLimitCents } from "@/lib/benefits/qmb-limits";
 import { waiverGrossCountableCents } from "@/lib/benefits/waiver-limits";
 import {
   abdCountableCents,
@@ -496,12 +496,35 @@ export async function loadThresholdDashboardPayload(
       }
     } else if (sk === "pa_qmb_income_2026") {
       limitCents = qmbIncomeLimitCents(householdSize);
-      currentValue = qmbIncomeBeforeGeneralExclusionCents(programBreakdown, { irweCents });
-      projectedValue = qmbIncomeBeforeGeneralExclusionCents(programProjected, { irweCents });
+      const qmbNow = qmbIncomeBudget({
+        breakdown: programBreakdown,
+        programs,
+        deposits: programDeposits,
+        irweCents,
+      });
+      const qmbLater = qmbIncomeBudget({
+        breakdown: programProjected,
+        programs,
+        deposits: programDeposits,
+        irweCents,
+      });
+      if (!qmbNow.splitKnown) {
+        currentValue = null;
+        projectedValue = null;
+      } else {
+        currentValue = qmbNow.countableCents;
+        projectedValue = qmbLater.splitKnown ? qmbLater.countableCents : null;
+      }
     } else if (sk === "pa_qmb_resources_2026") {
       limitCents = qmbResourceLimitCents(householdSize);
     } else if (sk === "extra_help_lis_income_monthly_2026") {
-      limitCents = extraHelpIncomeLimitCents(householdSize);
+      const extraLimit = extraHelpIncomeLimitCents(householdSize);
+      if (extraLimit == null) {
+        currentValue = null;
+        projectedValue = null;
+      } else {
+        limitCents = extraLimit;
+      }
       if (extraHelpIsAutomatic(programs)) {
         currentValue = null;
         projectedValue = null;
