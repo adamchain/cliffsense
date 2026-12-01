@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Public "apply" entry point. Registration is the application — keep a single
- *  implementation and forward to it. */
+/** Public registration is the Priority Access List, not an account or a paid subscription. */
 export default function ApplyPage() {
-  redirect("/auth/signup");
+  redirect("/priority-access");
 }

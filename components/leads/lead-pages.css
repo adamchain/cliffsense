@@ -1,0 +1,63 @@
+.lead-page { background: #f2f3fa; color: #111b2e; min-height: 100vh; }
+.lead-main { padding: 28px 0 72px; }
+.lead-card {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid rgba(17, 27, 46, 0.08);
+  border-radius: 22px;
+  padding: 28px 22px 32px;
+  box-shadow: 0 12px 40px rgba(15, 47, 95, 0.06);
+}
+.lead-card h1 { margin: 12px 0 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.05; letter-spacing: -0.03em; color: #0f2f5f; }
+.lead-card .dek { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: #3d4a63; }
+.lead-note, .lead-callout {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.lead-note { background: #f7f8fc; color: #3d4a63; }
+.lead-callout { background: #eaf6e2; color: #1d3b12; }
+.lead-form { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; }
+.lead-form label.field, .lead-form fieldset { display: flex; flex-direction: column; gap: 8px; margin: 0; border: 0; padding: 0; }
+.lead-form legend, .lead-form .lbl { font-size: 15px; font-weight: 700; color: #0f2f5f; }
+.lead-form .hint { font-size: 13px; font-weight: 500; color: #5b667a; }
+.lead-form input[type="text"],
+.lead-form input[type="email"],
+.lead-form input[type="tel"],
+.lead-form select,
+.lead-form textarea {
+  width: 100%;
+  border: 1px solid #d5dbe6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px;
+  color: #111b2e;
+  background: #fff;
+}
+.lead-form textarea { min-height: 96px; resize: vertical; }
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choices label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid #e4e8f0;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  background: #fff;
+}
+.checks { display: flex; flex-direction: column; gap: 8px; }
+.checks label, .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+.lead-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fdecec; color: #8d1d18; font-size: 15px; }
+.lead-success h2 { margin: 8px 0 0; font-size: 28px; color: #0f2f5f; }
+.hp { position: absolute; left: -9999px; height: 0; width: 0; overflow: hidden; }
+.lead-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.screen-block { display: flex; flex-direction: column; gap: 18px; padding-top: 8px; border-top: 1px solid #e4e8f0; }
+@media (min-width: 720px) {
+  .lead-card { padding: 40px 40px 44px; }
+}

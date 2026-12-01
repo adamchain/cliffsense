@@ -18,6 +18,8 @@ describe("isPublicPath", () => {
   it("allows auth and legal trees", () => {
     expect(isPublicPath("/auth/signin")).toBe(true);
     expect(isPublicPath("/legal/privacy")).toBe(true);
+    expect(isPublicPath("/priority-access")).toBe(true);
+    expect(isPublicPath("/mco-inquiry")).toBe(true);
   });
 });
 
