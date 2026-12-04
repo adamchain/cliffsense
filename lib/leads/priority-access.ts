@@ -6,14 +6,14 @@ export const PRIORITY_ACCESS_NOTICE_VERSION = BETA_AGREEMENT_VERSION;
 
 export const BENEFIT_OPTIONS = [
   { id: "medicaid", label: "Medicaid / Medical Assistance" },
-  { id: "mawd", label: "MAWD" },
+  { id: "medicaid_expansion", label: "Medicaid Expansion" },
   { id: "waiver", label: "Medicaid waiver" },
+  { id: "mawd", label: "MAWD" },
   { id: "snap", label: "SNAP" },
   { id: "ssi", label: "SSI" },
   { id: "ssdi_dac", label: "SSDI / DAC" },
   { id: "msp_qmb", label: "Medicare Savings Programs / QMB" },
   { id: "other", label: "Other" },
-  { id: "unsure", label: "Not sure" },
 ] as const;
 
 export const ROLE_OPTIONS = [
@@ -94,7 +94,7 @@ const inputSchema = z.object({
   name: z.string().trim().max(120).optional().default(""),
   zipOrCounty: z.string().trim().max(80).optional().default(""),
   programInterests: z.array(z.enum(benefitIds)).max(BENEFIT_OPTIONS.length).optional().default([]),
-  betaInterest: z.enum(["yes", "possibly", "no"]),
+  betaInterest: z.enum(["yes", "possibly", "no"]).optional().default("no"),
   screening: z.unknown().optional(),
   signature: z.string().trim().min(2).max(120),
   marketingOptIn: z.boolean().optional().default(false),

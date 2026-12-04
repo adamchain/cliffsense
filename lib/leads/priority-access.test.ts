@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { betaStatusAfterResubmit, parsePriorityAccess } from "./priority-access";
+import { BENEFIT_OPTIONS, betaStatusAfterResubmit, parsePriorityAccess } from "./priority-access";
 
 const base = {
   email: "Ada@Example.com",
@@ -87,6 +87,29 @@ describe("parsePriorityAccess", () => {
   it("does not store a honeypot submission", () => {
     const result = parsePriorityAccess({ ...base, betaInterest: "no", companyWebsite: "https://spam.test" });
     expect(result).toEqual({ ok: true, spam: true });
+  });
+
+  it("lists Medicaid Expansion and puts MAWD fourth, without Not sure", () => {
+    expect(BENEFIT_OPTIONS.map((option) => option.label)).toEqual([
+      "Medicaid / Medical Assistance",
+      "Medicaid Expansion",
+      "Medicaid waiver",
+      "MAWD",
+      "SNAP",
+      "SSI",
+      "SSDI / DAC",
+      "Medicare Savings Programs / QMB",
+      "Other",
+    ]);
+    const joined = parsePriorityAccess({
+      ...base,
+      programInterests: ["medicaid_expansion", "mawd"],
+    });
+    expect(joined.ok && !joined.spam && joined.data.programInterests).toEqual([
+      "medicaid_expansion",
+      "mawd",
+    ]);
+    expect(parsePriorityAccess({ ...base, programInterests: ["unsure"] }).ok).toBe(false);
   });
 
   it("does not downgrade a household already invited to the beta", () => {
