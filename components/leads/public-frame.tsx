@@ -1,24 +1,25 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import "./lead-pages.css";
 
 export function PublicFrame({ children }: { children: ReactNode }) {
   return (
     <div className="bwpage bw-site lead-page">
       <header className="bwnav">
-        <a className="bwlogo" href="/" aria-label="Bene-Watch home">
+        <Link className="bwlogo" href="/" aria-label="Bene-Watch home">
           <img src="/site/img/logo.png" alt="Bene-Watch" />
-        </a>
+        </Link>
         <nav className="bwlinks" aria-label="Main">
-          <a href="/how-it-works">How It Works</a>
-          <a href="/testimonials">Testimonials</a>
-          <a href="/pilot">Pilot Program</a>
-          <a href="/partners">Strategic Partners</a>
-          <a href="/contact">Contact</a>
+          <Link href="/how-it-works">How It Works</Link>
+          <Link href="/testimonials">Testimonials</Link>
+          <Link href="/pilot">Pilot Program</Link>
+          <Link href="/partners">Strategic Partners</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
         <div className="bwright">
-          <a className="bwsign" href="/auth/signin">
+          <Link className="bwsign" href="/auth/signin">
             Sign In
-          </a>
+          </Link>
         </div>
       </header>
       <main className="lead-main">
