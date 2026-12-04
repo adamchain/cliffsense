@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import type { BeneficiarySwitcherAccount } from "@/components/dashboard/beneficiary-switcher";
-import { SetupGuide } from "@/components/setup/setup-guide";
+import { SetupGuideProvider } from "@/components/setup/setup-guide";
 import { AppShell } from "./app-shell";
 
 export function AuthenticatedShell({
@@ -25,19 +25,18 @@ export function AuthenticatedShell({
 }) {
   const pathname = usePathname() ?? "/dashboard";
   return (
-    <>
-    <AppShell
-      activeHref={pathname}
-      userName={userName}
-      userInitials={userInitials}
-      beneficiaryId={beneficiaryId}
-      beneficiaryName={beneficiaryName}
-      accounts={accounts}
-      alertCount={alertCount}
-    >
-      {children}
-    </AppShell>
-      <SetupGuide presentation="dock" />
-    </>
+    <SetupGuideProvider presentation="dock">
+      <AppShell
+        activeHref={pathname}
+        userName={userName}
+        userInitials={userInitials}
+        beneficiaryId={beneficiaryId}
+        beneficiaryName={beneficiaryName}
+        accounts={accounts}
+        alertCount={alertCount}
+      >
+        {children}
+      </AppShell>
+    </SetupGuideProvider>
   );
 }

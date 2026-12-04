@@ -1,21 +1,18 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { assertBeneficiaryAccess, assertBeneficiaryWriteAccess } from "@/lib/beneficiaries/access";
 import { connectDB } from "@/lib/db/mongodb";
 import VaultDocument from "@/lib/db/models/Document";
-import Beneficiary from "@/lib/db/models/Beneficiary";
 import { logActivity } from "@/lib/activity/log-activity";
 
 export const runtime = "nodejs";
 
-async function loadOwned(id: string, userId: string) {
+async function loadReadable(id: string, userId: string) {
   await connectDB();
   const doc = await VaultDocument.findById(id);
   if (!doc) return null;
-  const owned = await Beneficiary.findOne({
-    _id: doc.beneficiaryId,
-    ownerUserId: userId,
-  }).select("_id");
-  if (!owned) return null;
+  const allowed = await assertBeneficiaryAccess(userId, doc.beneficiaryId.toString());
+  if (!allowed) return null;
   return doc;
 }
 
@@ -25,7 +22,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await ctx.params;
-  const doc = await loadOwned(id, session.user.id);
+  const doc = await loadReadable(id, session.user.id);
   if (!doc) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -34,18 +31,19 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const download = url.searchParams.get("download") === "1";
   const inline = url.searchParams.get("inline") === "1";
 
-  // Inline image thumbnail for card previews: serve bytes for images only,
-  // displayed in-page (not a download) and without logging each thumbnail view.
+  // Inline preview for images and PDFs. Attachment disposition makes the
+  // browser download instead of showing the reader.
   if (inline) {
     const mime = doc.mimeType || "";
-    if (!mime.startsWith("image/")) {
+    const pdf = mime === "application/pdf" || doc.filename.toLowerCase().endsWith(".pdf");
+    if (!mime.startsWith("image/") && !pdf) {
       return NextResponse.json({ error: "Not previewable" }, { status: 415 });
     }
     const body = new Uint8Array(doc.content);
     return new NextResponse(body, {
       status: 200,
       headers: {
-        "content-type": mime,
+        "content-type": pdf ? "application/pdf" : mime,
         "content-length": String(doc.sizeBytes),
         "content-disposition": "inline",
         "cache-control": "private, max-age=300",
@@ -95,9 +93,13 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await ctx.params;
-  const doc = await loadOwned(id, session.user.id);
+  const doc = await loadReadable(id, session.user.id);
   if (!doc) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  const canWrite = await assertBeneficiaryWriteAccess(session.user.id, doc.beneficiaryId.toString());
+  if (!canWrite) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   await VaultDocument.deleteOne({ _id: doc._id });
   await logActivity({

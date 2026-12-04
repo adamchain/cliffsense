@@ -51,11 +51,18 @@ export async function GET(req: Request) {
   });
 }
 
+const savedAttachment = z.object({
+  filename: z.string().trim().min(1).max(200),
+  mediaType: z.string().trim().min(1).max(100),
+  vaultDocumentId: objectId.nullable().optional(),
+});
+
 const appendSchema = z.object({
   conversationId: objectId.nullable().optional(),
   beneficiaryId: objectId.nullable().optional(),
   userMessage: z.string().trim().min(1).max(8000),
   assistantMessage: z.string().trim().min(1).max(8000),
+  attachments: z.array(savedAttachment).max(3).optional(),
 });
 
 /** Append one completed turn (user + assistant). Creates the thread if needed. */
@@ -68,13 +75,22 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
-  const { conversationId, beneficiaryId, userMessage, assistantMessage } = parsed.data;
+  const { conversationId, beneficiaryId, userMessage, assistantMessage, attachments } = parsed.data;
 
   await connectDB();
   const now = new Date();
   const turn = [
-    { role: "user" as const, content: userMessage, createdAt: now },
-    { role: "assistant" as const, content: assistantMessage, createdAt: now },
+    {
+      role: "user" as const,
+      content: userMessage,
+      createdAt: now,
+      attachments: (attachments ?? []).map((file) => ({
+        filename: file.filename,
+        mediaType: file.mediaType,
+        vaultDocumentId: file.vaultDocumentId ? new mongoose.Types.ObjectId(file.vaultDocumentId) : null,
+      })),
+    },
+    { role: "assistant" as const, content: assistantMessage, createdAt: now, attachments: [] },
   ];
 
   if (conversationId) {

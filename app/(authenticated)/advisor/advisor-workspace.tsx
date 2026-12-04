@@ -20,13 +20,23 @@ type ConversationSummary = {
 
 let msgSeq = 0;
 function toMessages(
-  rows: { role: "user" | "assistant"; content: string }[],
+  rows: {
+    role: "user" | "assistant";
+    content: string;
+    attachments?: { filename: string; mediaType: string; vaultDocumentId?: string | null }[];
+  }[],
 ): Message[] {
   return rows.map((m) => ({
     id: `h${msgSeq++}`,
     role: m.role,
     content: m.content,
     createdAt: 0,
+    attachments: (m.attachments ?? []).map((file) => ({
+      id: file.vaultDocumentId || file.filename,
+      filename: file.filename,
+      mediaType: file.mediaType,
+      vaultDocumentId: file.vaultDocumentId ?? null,
+    })),
   }));
 }
 

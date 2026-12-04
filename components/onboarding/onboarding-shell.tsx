@@ -44,10 +44,10 @@ export function OnboardingShell({
   const prevStep = idx > 0 ? steps[idx - 1] : null;
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-cs-surface)] font-sans text-[13px] text-[var(--color-cs-text)]">
+      <SetupGuide presentation="dock" />
       {showProgress ? (
         <OnboardingProgress steps={steps} currentStepId={currentStepId} subProgress={subProgress} />
       ) : null}
-      <SetupGuide presentation="dock" />
       <main className="mx-auto w-full max-w-lg px-5 py-10 sm:py-14">
         <Link href="/" className="inline-flex" aria-label="Bene-Watch home">
           <BrandLogo priority className="h-8 w-auto" />

@@ -28,6 +28,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         role: m.role,
         content: m.content,
         createdAt: m.createdAt ? new Date(m.createdAt).toISOString() : "",
+        attachments: (Array.isArray(m.attachments) ? m.attachments : []).map((file) => ({
+          filename: file.filename,
+          mediaType: file.mediaType,
+          vaultDocumentId: file.vaultDocumentId ? String(file.vaultDocumentId) : null,
+        })),
       })),
     },
   });

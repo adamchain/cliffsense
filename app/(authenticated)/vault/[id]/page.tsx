@@ -66,13 +66,13 @@ export default async function VaultDetailPage({
           <h2 className="mb-2 text-sm font-medium text-[var(--color-cs-text)]">Preview</h2>
           {isImage ? (
             <img
-              src={`/api/vault/${doc._id.toString()}?download=1`}
+              src={`/api/vault/${doc._id.toString()}?inline=1`}
               alt={doc.filename}
               className="max-h-[60vh] w-auto rounded border border-[var(--color-cs-border)]"
             />
           ) : isPdf ? (
             <object
-              data={`/api/vault/${doc._id.toString()}?download=1`}
+              data={`/api/vault/${doc._id.toString()}?inline=1`}
               type="application/pdf"
               className="h-[60vh] w-full rounded border border-[var(--color-cs-border)]"
             >

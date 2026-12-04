@@ -7,10 +7,20 @@ import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
  * KB and the advisor sends at most 40 per request), so a single document stays
  * well under Mongo's limit and reads/writes atomically.
  */
+const messageAttachmentSchema = new Schema(
+  {
+    filename: { type: String, required: true, maxlength: 200 },
+    mediaType: { type: String, required: true, maxlength: 100 },
+    vaultDocumentId: { type: Schema.Types.ObjectId, ref: "VaultDocument", default: null },
+  },
+  { _id: false },
+);
+
 const messageSchema = new Schema(
   {
     role: { type: String, enum: ["user", "assistant"], required: true },
     content: { type: String, required: true, maxlength: 8000 },
+    attachments: { type: [messageAttachmentSchema], default: [] },
     createdAt: { type: Date, default: () => new Date() },
   },
   { _id: false },

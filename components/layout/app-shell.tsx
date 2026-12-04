@@ -7,6 +7,7 @@ import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { TopbarControls } from "./topbar-controls";
 import { SectionTabs } from "./section-tabs";
 import { AdvisorDock } from "./advisor-dock";
+import { SetupGuideBar } from "@/components/setup/setup-guide";
 import { SidebarAccount } from "./sidebar-account";
 import type { BeneficiarySwitcherAccount } from "@/components/dashboard/beneficiary-switcher";
 import {
@@ -161,8 +162,10 @@ export function AppShell({
           isAdvisor ? "h-dvh max-h-dvh overflow-hidden" : ""
         }`}
       >
+        <div className="sticky top-0 z-30 shrink-0">
+        <SetupGuideBar />
         {/* Desktop / tablet topbar; mobile pages own their headers */}
-        <header className="sticky top-0 z-30 hidden h-16 shrink-0 items-center gap-2 border-b border-[var(--color-cs-border)] bg-[var(--color-cs-surface)]/90 px-4 backdrop-blur sm:gap-3 sm:px-6 lg:flex">
+        <header className="hidden h-16 items-center gap-2 border-b border-[var(--color-cs-border)] bg-[var(--color-cs-surface)]/90 px-4 backdrop-blur sm:gap-3 sm:px-6 lg:flex">
           <TopbarControls hideSearch={hideTopSearch} />
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
@@ -182,7 +185,7 @@ export function AppShell({
         </header>
 
         {/* Compact mobile utility row (search + overflow nav) */}
-        <div className="flex items-center gap-2 px-4 pt-3 lg:hidden">
+        <div className="flex items-center gap-2 border-b border-[var(--color-cs-border)] bg-[var(--color-cs-surface)]/90 px-4 py-3 backdrop-blur lg:hidden">
           <MobileNavDrawer
             nav={drawerNav}
             activeHref={activeHref}
@@ -227,6 +230,7 @@ export function AppShell({
               <IconSettings size={19} stroke={1.7} />
             </Link>
           </div>
+        </div>
         </div>
 
         <SectionTabs />
