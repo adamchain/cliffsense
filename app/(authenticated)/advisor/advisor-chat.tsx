@@ -389,7 +389,7 @@ export function AdvisorChat({
           <div>
             <div className="mb-3 max-w-[80%] self-start rounded-[20px] rounded-bl-md bg-[#e9e9eb] px-3.5 py-2.5 text-[15px] leading-snug text-black">
               Hi — I&apos;m your benefits advisor. Ask me anything, or drop a PDF or image from the Vault.
-              I can recategorize a transaction, or email you a one-off reminder.
+              I can recategorize a transaction, email you a one-off reminder, or email someone else for you.
             </div>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.slice(0, 3).map((s) => (

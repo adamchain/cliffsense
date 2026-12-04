@@ -79,7 +79,20 @@ export function mayRunAdvisorAction(name: string, userText: string): boolean {
   if (name === "schedule_email_reminder") {
     return userAgreed(text) || /\b(remind me|email me|e-mail me|send me (a |an )?(reminder|email))\b/i.test(text);
   }
+  if (name === "send_email") {
+    if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text)) return true;
+    if (/\b(e-?mail|write to|message)\s+(?!me\b)[a-z]/i.test(text)) return true;
+    return userAgreed(text);
+  }
   return false;
+}
+
+const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function normalizeEmailAddress(value: string): string | null {
+  const email = value.trim().toLowerCase();
+  if (email.length > 200 || !EMAIL_ADDRESS.test(email)) return null;
+  return email;
 }
 
 function userAgreed(text: string): boolean {
@@ -323,7 +336,7 @@ export const ADVISOR_TOOLS = [
   {
     name: "schedule_email_reminder",
     description:
-      "Create a one-off reminder email. Bene-Watch's existing reminder job sends it once on the due date. This does not create a repeating schedule. When a reminder would help, offer it in plain language first, for example: Want me to email you a reminder in a week? Call this tool only after the user says yes, or when they directly ask to be emailed.",
+      "Create a one-off reminder email to the signed-in user only. Bene-Watch's existing reminder job sends it once on the due date. This does not create a repeating schedule and does not email anyone else. When a reminder would help, offer it in plain language first. Call this tool only after the user says yes, or when they ask you to remind them.",
     input_schema: {
       type: "object",
       properties: {
@@ -335,6 +348,20 @@ export const ADVISOR_TOOLS = [
         notes: { type: "string", description: "Optional extra line in the email." },
       },
       required: ["title", "when"],
+    },
+  },
+  {
+    name: "send_email",
+    description:
+      "Send an email now to someone else, at an address the user named. Use this when they ask you to email another person, even if the topic is not benefits. Do not use this for a reminder to the user. Write the subject and body they asked for. The message is sent from Bene-Watch, says who asked, and replies go to the user.",
+    input_schema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: "One recipient email address, such as frank@bene-watch.com." },
+        subject: { type: "string", description: "Short subject line." },
+        body: { type: "string", description: "The message, in the user's words. Do not add benefits advice." },
+      },
+      required: ["to", "subject", "body"],
     },
   },
 ] as const;

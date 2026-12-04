@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   mayRunAdvisorAction,
+  normalizeEmailAddress,
   normalizeTransactionDate,
   normalizeUserCategory,
   parseAmountToCents,
@@ -45,6 +46,10 @@ describe("advisor actions", () => {
     expect(mayRunAdvisorAction("schedule_email_reminder", "Want me to email you a reminder in a week?")).toBe(false);
     expect(mayRunAdvisorAction("schedule_email_reminder", "Yes")).toBe(true);
     expect(mayRunAdvisorAction("schedule_email_reminder", "Email me a reminder in a week to check my wages")).toBe(true);
+    expect(mayRunAdvisorAction("send_email", "email frank@bene-watch.com asking him who's driving to the game")).toBe(true);
+    expect(mayRunAdvisorAction("send_email", "Email me a reminder in a week to check my wages")).toBe(false);
+    expect(normalizeEmailAddress(" Frank@Bene-Watch.com ")).toBe("frank@bene-watch.com");
+    expect(normalizeEmailAddress("not an email")).toBe(null);
   });
 
   it("accepts plain category names", () => {

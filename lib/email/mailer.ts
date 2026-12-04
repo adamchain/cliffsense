@@ -10,6 +10,7 @@ export type SendEmailInput = {
   text: string;
   html?: string;
   cc?: string | string[];
+  replyTo?: string;
 };
 
 export type SendEmailResult = { ok: boolean; skipped?: boolean; error?: string };
@@ -68,10 +69,12 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       url: process.env.MAILGUN_BASE_URL?.trim() || "https://api.mailgun.net",
     });
 
+    const replyTo = input.replyTo?.trim();
     await mg.messages.create(mailgunDomain(), {
       from: defaultFrom(),
       to,
       ...(cc.length ? { cc } : {}),
+      ...(replyTo ? { "h:Reply-To": replyTo } : {}),
       subject: input.subject,
       text: input.text,
       ...(input.html ? { html: input.html } : {}),

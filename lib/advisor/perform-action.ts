@@ -5,13 +5,17 @@ import Transaction from "@/lib/db/models/Transaction";
 import Task from "@/lib/db/models/Task";
 import User from "@/lib/db/models/User";
 import { resolveRecipients } from "@/lib/email/recipients";
+import { sendEmail } from "@/lib/email/mailer";
+import { escapeHtml } from "@/lib/email/template";
 import { formatSignedUsd } from "@/lib/format/money";
+import { rateLimit } from "@/lib/security/rate-limit";
 import { evaluateThresholdsForBeneficiary } from "@/lib/thresholds/evaluate-thresholds";
 import {
   CATEGORY_LABEL,
   categoryLabel,
   formatReminderDay,
   mayRunAdvisorAction,
+  normalizeEmailAddress,
   normalizeUserCategory,
   parseReminderWhen,
   pickTransaction,
@@ -30,6 +34,7 @@ export async function performAdvisorAction(input: {
   userText: string;
 }): Promise<string> {
   if (!mayRunAdvisorAction(input.name, input.userText)) return ASK_FIRST;
+  if (input.name === "send_email") return sendToSomeone(input.raw, input.userId);
   if (!input.beneficiaryId) return "Not done. No beneficiary profile is selected.";
   const allowed = await assertBeneficiaryWriteAccess(input.userId, input.beneficiaryId.toString());
   if (!allowed) return "Not done. You don't have permission to change this account.";
@@ -159,6 +164,46 @@ async function scheduleReminder(raw: unknown, userId: string, beneficiaryId: Typ
     details: { kind: "reminder", via: "advisor", dueAt: due.dueAt.toISOString() },
   });
   return `Scheduled a one-off email reminder for ${formatReminderDay(due.day)}: "${title}". The reminder job sends it that day. It is also on Tasks. It does not repeat.`;
+}
+
+async function sendToSomeone(raw: unknown, userId: string): Promise<string> {
+  const body = asRecord(raw);
+  const to = normalizeEmailAddress(textField(body, "to", "email", "recipient"));
+  if (!to) return "Not done. Include one email address, like frank@bene-watch.com.";
+  const subject = textField(body, "subject").slice(0, 200);
+  const message = textField(body, "body", "message", "text").slice(0, 4000);
+  if (!subject || !message) return "Not done. The email needs a subject and a message.";
+
+  const limited = rateLimit(`advisor-email:${userId}`, 8, 60 * 60 * 1000);
+  if (!limited.ok) return "Not done. Too many emails were sent just now. Wait a bit and try again.";
+
+  const user = await User.findById(userId).select("email name").lean();
+  const fromEmail = user?.email?.trim().toLowerCase() || "";
+  if (!fromEmail) return "Not done. This account has no email address to reply to.";
+  const fromName = user?.name?.trim() || fromEmail;
+
+  const paragraphs = message.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean);
+  const signoff = `Sent for ${fromName} (${fromEmail}) through Bene-Watch. Reply to this email to reach them.`;
+  const text = `${paragraphs.join("\n\n")}\n\n— ${signoff}`;
+  const html = [...paragraphs, signoff].map((part) => `<p>${escapeHtml(part)}</p>`).join("");
+  const messageInput = { to, replyTo: fromEmail, subject, text, html };
+  let result = await sendEmail({
+    ...messageInput,
+    cc: fromEmail === to ? undefined : fromEmail,
+  });
+  if (!result.ok && fromEmail !== to) result = await sendEmail(messageInput);
+  if (!result.ok) return "Not done. The email could not be sent.";
+
+  await logActivity({
+    userId,
+    category: "advisor",
+    action: "advisor.email",
+    details: { to, subject, skipped: Boolean(result.skipped) },
+  });
+  if (result.skipped) {
+    return `The message to ${to} was accepted, but email delivery is not configured in this environment, so it was not actually sent.`;
+  }
+  return `Sent an email to ${to} with the subject "${subject}". A copy went to ${fromEmail}, and replies go there too.`;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
