@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { BetaParticipantAgreement } from "@/components/legal/beta-participant-agreement";
 import {
   BENEFIT_OPTIONS,
   EVENT_OPTIONS,
@@ -32,6 +34,7 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<{ acknowledgment: string; reference?: string } | null>(null);
+  const [readAgreement, setReadAgreement] = useState(false);
 
   const showScreening = interest === "yes";
   const possibly = interest === "possibly";
@@ -45,8 +48,16 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
     event.preventDefault();
     setError("");
     const form = new FormData(event.currentTarget);
+    if (!readAgreement) {
+      setError("Scroll to the end of the agreement before you sign.");
+      return;
+    }
     if (!interest) {
       setError("Choose Yes, Possibly, or No for the beta question.");
+      return;
+    }
+    if (String(form.get("signature") ?? "").trim().length < 2) {
+      setError("Type your name to sign the beta agreement.");
       return;
     }
     setPending(true);
@@ -61,7 +72,7 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
           programInterests: programs,
           betaInterest: interest,
           screening: showScreening ? screening : undefined,
-          privacyAccepted: form.get("privacyAccepted") === "on",
+          signature: form.get("signature"),
           marketingOptIn: form.get("marketingOptIn") === "on",
           referral,
           companyWebsite: form.get("companyWebsite"),
@@ -99,14 +110,17 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
 
   return (
     <form className="lead-form" onSubmit={onSubmit} noValidate>
-      <label className="field">
-        <span className="lbl">Email</span>
-        <input name="email" type="email" autoComplete="email" required maxLength={254} />
-      </label>
-      <label className="field">
-        <span className="lbl">Name <span className="hint">optional</span></span>
-        <input name="name" type="text" autoComplete="name" maxLength={120} />
-      </label>
+      <BetaParticipantAgreement onReachedEnd={setReadAgreement} />
+      <div className="field-row">
+        <label className="field">
+          <span className="lbl">Email</span>
+          <input name="email" type="email" autoComplete="email" required maxLength={254} />
+        </label>
+        <label className="field">
+          <span className="lbl">Name <span className="hint">optional</span></span>
+          <input name="name" type="text" autoComplete="name" maxLength={120} />
+        </label>
+      </div>
       <label className="field">
         <span className="lbl">Pennsylvania ZIP code or county <span className="hint">optional unless you apply for the beta</span></span>
         <input name="zipOrCounty" type="text" autoComplete="postal-code" maxLength={80} placeholder="ZIP or county only" />
@@ -278,12 +292,18 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
         </div>
       ) : null}
 
-      <div className="lead-note">
-        Joining is free. No credit card is required. This form does not create an account, a paid subscription, or a charge. Beta interest is not acceptance and does not guarantee selection. Before any beta access, you would be told what is being tested and asked to sign separate terms. We use this registration to tell you about verified features, pricing, and enrollment when subscriptions are approved, and to review beta interest if you asked to be considered. Bene-Watch and its email provider store it. You can ask for access or deletion at frank@bene-watch.com. Optional marketing is a separate choice. Priority Access messages about the list are not consent to other promotions.
-      </div>
-      <label className="consent">
-        <input name="privacyAccepted" type="checkbox" required />
-        <span>I agree to this Priority Access notice.</span>
+      <label className="field">
+        <span className="lbl">Type your name to sign</span>
+        <input
+          name="signature"
+          type="text"
+          autoComplete="name"
+          required
+          minLength={2}
+          maxLength={120}
+          placeholder={readAgreement ? "Your full name" : "Scroll to the end of the agreement first"}
+          disabled={!readAgreement}
+        />
       </label>
       <label className="consent">
         <input name="marketingOptIn" type="checkbox" />
@@ -301,12 +321,12 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
         </p>
       ) : null}
       <div className="lead-actions">
-        <button className="btn btn-g" type="submit" disabled={pending}>
+        <button className="btn btn-g" type="submit" disabled={pending || !readAgreement}>
           {pending ? "Saving…" : "Join the Priority Access List"}
         </button>
-        <a className="btn btn-o" href="/mco-inquiry">
+        <Link className="btn btn-l" href="/mco-inquiry">
           MCO & Institutional Pilot Inquiry
-        </a>
+        </Link>
       </div>
     </form>
   );

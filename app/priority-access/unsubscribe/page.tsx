@@ -12,6 +12,8 @@ export default function UnsubscribePage() {
     <>
       <link rel="stylesheet" href="/site/css/site.css" />
       <PublicFrame>
+        <section className="light lead-hero">
+        <div className="wrap">
         <article className="lead-card">
           <h1>Optional marketing</h1>
           <p className="dek">
@@ -21,6 +23,8 @@ export default function UnsubscribePage() {
             <UnsubscribeForm />
           </Suspense>
         </article>
+        </div>
+        </section>
       </PublicFrame>
     </>
   );

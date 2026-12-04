@@ -71,6 +71,9 @@ export default async function AdminWaitlistPage() {
                 <tr key={String(entry._id)} className="align-top">
                   <td className="px-4 py-3">
                     <div className="font-medium text-[var(--color-cs-text)]">{entry.name || "—"}</div>
+                    {entry.signature ? (
+                      <div className="text-[var(--color-cs-text-muted)]">Signed: {entry.signature}</div>
+                    ) : null}
                     <a href={`mailto:${entry.email}`} className="text-[var(--color-cs-brand)] hover:underline">
                       {entry.email}
                     </a>

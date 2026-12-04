@@ -37,6 +37,7 @@ export async function POST(req: Request) {
 
   const fields = {
     name: data.name || existing?.name || "",
+    signature: data.signature,
     email: data.email,
     zipOrCounty: data.zipOrCounty,
     programInterests: data.programInterests,
@@ -101,6 +102,7 @@ export async function POST(req: Request) {
   const screening = data.screening;
   notifyLead(`Priority Access registration — ${reference}`, [
     `${data.name || "(no name)"} <${data.email}>`,
+    `Signed the beta agreement as: ${data.signature}`,
     `Beta interest: ${data.betaInterest}. Status stored: ${betaStatus}.`,
     data.zipOrCounty ? `ZIP or county: ${data.zipOrCounty}` : "No ZIP or county.",
     data.programInterests.length ? `List interests: ${data.programInterests.join(", ")}` : "No list interests.",

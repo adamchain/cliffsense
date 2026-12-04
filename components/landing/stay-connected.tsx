@@ -4,8 +4,8 @@ import "./stay-connected.css";
 
 export function StayConnectedPage({
   signInHref = "/auth/signin",
-  startHref = "/join",
-  startLabel = "Request access",
+  startHref = "/priority-access",
+  startLabel = "Join the Priority Access List",
 }: {
   signInHref?: string | null;
   signInLabel?: string;

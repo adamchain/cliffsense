@@ -19,9 +19,9 @@ export default async function OnboardingAgreementPage() {
     <OnboardingShell
       accountType={session.user.accountType}
       currentStepId="agreement"
-      eyebrow="Beta"
-      title="Beta agreement"
-      subtitle="One page. Check the box to continue. A bank can be connected later."
+      eyebrow="Revised October 27, 2026"
+      title="Beta Participant Agreement"
+      subtitle="Read the contract, then type your name to sign."
     >
       <AgreementForm />
     </OnboardingShell>

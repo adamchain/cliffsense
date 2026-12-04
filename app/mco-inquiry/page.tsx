@@ -19,6 +19,8 @@ export default async function McoInquiryPage({
     <>
       <link rel="stylesheet" href="/site/css/site.css" />
       <PublicFrame>
+        <section className="light lead-hero">
+        <div className="wrap">
         <article className="lead-card">
           <p className="cap" style={{ margin: 0, color: "#C26C07" }}>
             Organizations
@@ -32,6 +34,8 @@ export default async function McoInquiryPage({
           </p>
           <McoInquiryForm referral={referral} />
         </article>
+        </div>
+        </section>
       </PublicFrame>
     </>
   );

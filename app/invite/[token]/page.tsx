@@ -50,7 +50,7 @@ export default async function InviteAcceptPage({ params }: { params: Promise<{ t
           You&apos;ve been invited to help monitor <strong>{name}</strong> as a {roleLabel}.
         </p>
         <p className="mt-3 text-[var(--color-cs-text-secondary)]">
-          Sign in or create an account using <strong>{invite.email}</strong> to accept.
+          Sign in with <strong>{invite.email}</strong>. New accounts are not opened from this page.
         </p>
         <div className="mt-4 flex gap-3">
           <Link
@@ -60,10 +60,10 @@ export default async function InviteAcceptPage({ params }: { params: Promise<{ t
             Sign in
           </Link>
           <Link
-            href={`/join?email=${encodeURIComponent(invite.email)}`}
+            href="/priority-access"
             className="rounded-sm border border-[var(--color-cs-border)] px-4 py-2 text-sm hover:bg-[var(--color-cs-nav-hover)]"
           >
-            Request access
+            Priority Access List
           </Link>
         </div>
       </Shell>

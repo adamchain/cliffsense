@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CONTACT_METHODS, CONTACT_ROLES, MCO_INTERESTS, ORG_TYPES } from "@/lib/leads/mco-inquiry";
 
 function toggle(list: string[], id: string): string[] {
@@ -196,9 +197,9 @@ export function McoInquiryForm({ referral }: { referral: string }) {
         <button className="btn btn-g" type="submit" disabled={pending}>
           {pending ? "Sending…" : "Send Pilot Inquiry"}
         </button>
-        <a className="btn btn-b" href="/priority-access">
+        <Link className="btn btn-b" href="/priority-access">
           Household Priority Access
-        </a>
+        </Link>
       </div>
     </form>
   );

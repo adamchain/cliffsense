@@ -22,10 +22,10 @@ export default async function WelcomePage() {
                 Sign in
               </Link>
               <Link
-                href="/join"
+                href="/priority-access"
                 className="rounded bg-white/15 px-3 py-1 font-medium hover:bg-white/25"
               >
-                Request access
+                Priority Access
               </Link>
             </>
           )}
@@ -43,10 +43,10 @@ export default async function WelcomePage() {
         <div className="mt-10 flex flex-wrap gap-3">
           {!session && (
             <Link
-              href="/join"
+              href="/priority-access"
               className="inline-flex items-center rounded-sm bg-[var(--color-cs-brand)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-cs-brand-hover)]"
             >
-              Request access
+              Join the Priority Access List
             </Link>
           )}
           <Link

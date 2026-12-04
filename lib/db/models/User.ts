@@ -74,8 +74,10 @@ const userSchema = new Schema(
       ],
       default: "none",
     },
-    /** Set when the family-and-friends beta agreement checkbox is accepted. */
+    /** Set when the family-and-friends beta agreement is signed. */
     betaAgreementAcceptedAt: { type: Date, default: null },
+    /** Name typed as the signature on the beta agreement. */
+    betaAgreementSignature: { type: String, default: "", trim: true },
     /** Set when the in-app product walkthrough finishes or is skipped. Null = not done yet. */
     walkthroughCompletedAt: { type: Date, default: null },
   },

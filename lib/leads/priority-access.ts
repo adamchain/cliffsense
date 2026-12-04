@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Consent copy version stored with each Priority Access registration. */
-export const PRIORITY_ACCESS_NOTICE_VERSION = "2026-11-23";
+/** The October 27, 2026 Beta Participant Agreement signed with each registration. */
+export { BETA_AGREEMENT_VERSION as PRIORITY_ACCESS_NOTICE_VERSION } from "@/lib/legal/beta-participant-agreement";
 
 export const BENEFIT_OPTIONS = [
   { id: "medicaid", label: "Medicaid / Medical Assistance" },
@@ -95,7 +95,7 @@ const inputSchema = z.object({
   programInterests: z.array(z.enum(benefitIds)).max(BENEFIT_OPTIONS.length).optional().default([]),
   betaInterest: z.enum(["yes", "possibly", "no"]),
   screening: z.unknown().optional(),
-  privacyAccepted: z.literal(true),
+  signature: z.string().trim().min(2).max(120),
   marketingOptIn: z.boolean().optional().default(false),
   referral: z.string().trim().max(120).optional().default(""),
   companyWebsite: z.string().max(200).optional().default(""),
@@ -106,6 +106,7 @@ export type BetaInterest = "yes" | "possibly" | "no";
 export type PriorityAccessRecord = {
   email: string;
   name: string;
+  signature: string;
   zipOrCounty: string;
   programInterests: ScreeningAnswers["benefits"];
   betaInterest: BetaInterest;
@@ -136,7 +137,7 @@ function acknowledgmentFor(interest: BetaInterest): string {
 export function parsePriorityAccess(input: unknown): PriorityAccessParse {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: "Check the email address, the beta choice, and the privacy acknowledgment." };
+    return { ok: false, error: "Check the email address, the beta choice, and type your name to sign." };
   }
   const value = parsed.data;
   if (value.companyWebsite.trim()) {
@@ -173,7 +174,8 @@ export function parsePriorityAccess(input: unknown): PriorityAccessParse {
     spam: false,
     data: {
       email: value.email.toLowerCase(),
-      name: value.name,
+      name: value.name || value.signature,
+      signature: value.signature,
       zipOrCounty: value.zipOrCounty,
       programInterests: value.programInterests,
       betaInterest: value.betaInterest,

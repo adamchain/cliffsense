@@ -31,6 +31,7 @@ const patchSchema = z.object({
     ])
     .optional(),
   betaAgreementAccepted: z.literal(true).optional(),
+  betaAgreementSignature: z.string().trim().min(2).max(120).optional(),
   notificationPrefs: z
     .object({
       email: z.string().email().optional().or(z.literal("")),
@@ -91,9 +92,14 @@ export async function PATCH(req: Request) {
     ownerProfile,
     walkthroughCompleted,
     betaAgreementAccepted,
+    betaAgreementSignature,
   } = parsed.data;
-  if (betaAgreementAccepted && !user.betaAgreementAcceptedAt) {
+  if (betaAgreementAccepted && !betaAgreementSignature) {
+    return NextResponse.json({ error: "Type your name to sign the beta agreement." }, { status: 400 });
+  }
+  if (betaAgreementAccepted && betaAgreementSignature && !user.betaAgreementAcceptedAt) {
     user.betaAgreementAcceptedAt = new Date();
+    user.betaAgreementSignature = betaAgreementSignature;
   }
   if (
     onboardingStep !== undefined &&

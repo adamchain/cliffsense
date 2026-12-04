@@ -6,7 +6,7 @@ const base = {
   name: "Ada",
   zipOrCounty: "19010",
   programInterests: ["snap"],
-  privacyAccepted: true,
+  signature: "Ada Lovelace",
   marketingOptIn: false,
   referral: "home",
   companyWebsite: "",
@@ -74,6 +74,14 @@ describe("parsePriorityAccess", () => {
       betaInterest: "no",
     });
     expect(street.ok).toBe(false);
+  });
+
+  it("requires a typed name as the signature", () => {
+    const missing = parsePriorityAccess({ ...base, betaInterest: "no", signature: " " });
+    expect(missing.ok).toBe(false);
+    const signed = parsePriorityAccess({ ...base, betaInterest: "no", name: "" });
+    expect(signed.ok && !signed.spam && signed.data.signature).toBe("Ada Lovelace");
+    if (signed.ok && !signed.spam) expect(signed.data.name).toBe("Ada Lovelace");
   });
 
   it("does not store a honeypot submission", () => {

@@ -145,8 +145,8 @@ export function InlineLoginForm() {
         {accountMissing && (
           <p className="text-xs font-medium text-[var(--color-cs-danger)]">
             No account exists for {email.trim()}.{" "}
-            <Link href="/join" className="font-semibold text-[var(--color-cs-brand)] underline">
-              Request access
+            <Link href="/priority-access" className="font-semibold text-[var(--color-cs-brand)] underline">
+              Join the Priority Access List
             </Link>
           </p>
         )}

@@ -3,9 +3,9 @@ import { PriorityAccessForm } from "@/components/leads/priority-access-form";
 import { PublicFrame } from "@/components/leads/public-frame";
 
 export const metadata: Metadata = {
-  title: "Priority Access List — Bene-Watch",
+  title: "Beta agreement — Bene-Watch",
   description:
-    "Join the free Bene-Watch Priority Access List for subscription news. Beta interest is optional and is not acceptance.",
+    "Read the Bene-Watch beta agreement and type your name to join the free Priority Access List.",
 };
 
 export default async function PriorityAccessPage({
@@ -19,16 +19,22 @@ export default async function PriorityAccessPage({
     <>
       <link rel="stylesheet" href="/site/css/site.css" />
       <PublicFrame>
-        <article className="lead-card">
-          <p className="cap" style={{ margin: 0, color: "#C26C07" }}>
-            Households
-          </p>
-          <h1>Bene-Watch is preparing to open subscriptions.</h1>
-          <p className="dek">
-            Join our free Priority Access List to receive information about verified features, pricing and enrollment when subscriptions become available.
-          </p>
-          <PriorityAccessForm referral={referral} />
-        </article>
+        <section className="light lead-hero">
+          <div className="wrap">
+            <div className="lead-intro">
+              <p className="cap" style={{ margin: 0, color: "#C26C07" }}>
+                Revised October 27, 2026
+              </p>
+              <h1>Beta Participant Agreement and Privacy Notice</h1>
+              <p className="dek">
+                This is the beta contract. Read it, then type your name to sign. Signing adds you to the free Priority Access List and does not create an account.
+              </p>
+            </div>
+            <article className="lead-card">
+              <PriorityAccessForm referral={referral} />
+            </article>
+          </div>
+        </section>
       </PublicFrame>
     </>
   );
