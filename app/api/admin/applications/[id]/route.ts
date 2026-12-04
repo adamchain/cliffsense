@@ -44,7 +44,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
   if (action === "approve") {
     const docs = await ApplicationDocument.find({ applicationId: app._id }).select("reviewStatus");
-    if (!canApprove(docs)) {
+    if (!canApprove(docs, app.entry)) {
       return NextResponse.json(
         { error: "At least one document must be verified before approving." },
         { status: 400 },

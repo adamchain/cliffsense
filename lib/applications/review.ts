@@ -26,7 +26,11 @@ export function initialApplicationStatus(accountType: string | undefined | null)
  * An admin may approve only once at least one document is on file AND verified.
  * Locked with the user: approval is blocked until a valid document is present.
  */
-export function canApprove(docs: { reviewStatus: ApplicationDocReview }[]): boolean {
+export function canApprove(
+  docs: { reviewStatus: ApplicationDocReview }[],
+  entry?: string | null,
+): boolean {
+  if (entry === "agreement") return true;
   return docs.some((d) => d.reviewStatus === "verified");
 }
 

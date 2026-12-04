@@ -5,6 +5,7 @@ import type { OnboardingStepId } from "@/lib/onboarding/steps";
 import { getOnboardingSteps, onboardingStepIndex } from "@/lib/onboarding/steps";
 import { OnboardingProgress } from "@/components/onboarding/onboarding-progress";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import { SetupGuide } from "@/components/setup/setup-guide";
 
 type OnboardingShellProps = {
   accountType: string | undefined;
@@ -46,6 +47,7 @@ export function OnboardingShell({
       {showProgress ? (
         <OnboardingProgress steps={steps} currentStepId={currentStepId} subProgress={subProgress} />
       ) : null}
+      <SetupGuide presentation="dock" />
       <main className="mx-auto w-full max-w-lg px-5 py-10 sm:py-14">
         <Link href="/" className="inline-flex" aria-label="Bene-Watch home">
           <BrandLogo priority className="h-8 w-auto" />

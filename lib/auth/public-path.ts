@@ -15,6 +15,7 @@ const PUBLIC_PREFIXES = [
   "/resources",
   "/legal",
   "/testimonials",
+  "/join",
   "/invite",
   "/status",
   "/apply",

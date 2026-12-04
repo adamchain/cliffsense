@@ -102,6 +102,8 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/testimonials") ||
       pathname.startsWith("/legal") ||
       pathname.startsWith("/application") ||
+      pathname.startsWith("/onboarding") ||
+      pathname.startsWith("/join") ||
       pathname.startsWith("/api") ||
       pathname.startsWith("/auth") ||
       pathname.startsWith("/status") ||

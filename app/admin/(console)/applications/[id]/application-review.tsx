@@ -24,6 +24,7 @@ export function ApplicationReview({ application, applicant }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const hasVerified = application.documents.some((d) => d.reviewStatus === "verified");
+  const agreementEntry = application.entry === "agreement";
   const decided = application.status !== "pending_review";
 
   async function reviewDoc(docId: string, reviewStatus: "verified" | "rejected" | "pending") {
@@ -95,7 +96,9 @@ export function ApplicationReview({ application, applicant }: Props) {
         <h2 className="mb-2 text-[14px] font-semibold">Authorization documents</h2>
         {application.documents.length === 0 ? (
           <p className="text-[13px] text-[var(--color-cs-text-secondary)]">
-            No documents uploaded yet. Approval is blocked until a document is verified.
+            {agreementEntry
+              ? "This person joined with the beta agreement. No authorization document is required."
+              : "No documents uploaded yet. Approval is blocked until a document is verified."}
           </p>
         ) : (
           <ul className="divide-y divide-[var(--color-cs-border)]">
@@ -154,9 +157,9 @@ export function ApplicationReview({ application, applicant }: Props) {
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={busy || !hasVerified}
+            disabled={busy || (!agreementEntry && !hasVerified)}
             onClick={() => decide("approve")}
-            title={hasVerified ? "" : "Verify a document first"}
+            title={agreementEntry || hasVerified ? "" : "Verify a document first"}
             className="rounded bg-[var(--color-cs-brand)] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[var(--color-cs-brand-hover)] disabled:opacity-40"
           >
             Approve

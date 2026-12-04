@@ -60,10 +60,10 @@ export default async function InviteAcceptPage({ params }: { params: Promise<{ t
             Sign in
           </Link>
           <Link
-            href={`/auth/signup?callbackUrl=${callback}`}
+            href={`/join?email=${encodeURIComponent(invite.email)}`}
             className="rounded-sm border border-[var(--color-cs-border)] px-4 py-2 text-sm hover:bg-[var(--color-cs-nav-hover)]"
           >
-            Create account
+            Request access
           </Link>
         </div>
       </Shell>

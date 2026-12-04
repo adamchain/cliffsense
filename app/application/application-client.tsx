@@ -7,6 +7,7 @@ import type { SerializedApplication } from "@/lib/applications/serialize";
 import { DOC_TYPE_OPTIONS, RELATIONSHIP_OPTIONS } from "@/lib/applications/labels";
 import { ApplicationStatusBadge, ApplicationTimeline } from "@/components/applications/status-parts";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import { SetupGuide } from "@/components/setup/setup-guide";
 
 const DOC_REVIEW_STYLE: Record<string, string> = {
   verified: "text-[#2f6d1a]",
@@ -162,6 +163,7 @@ export function ApplicationClient({ initial }: { initial: SerializedApplication 
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-cs-surface)] font-sans text-[13px] text-[var(--color-cs-text)]">
+      {app.status !== "approved" ? <SetupGuide presentation="screen" /> : null}
       <main className="mx-auto w-full max-w-xl px-5 py-10 sm:py-14">
         <BrandLogo priority className="h-8 w-auto" />
 

@@ -4,8 +4,8 @@ import "./stay-connected.css";
 
 export function StayConnectedPage({
   signInHref = "/auth/signin",
-  startHref = "/auth/signup",
-  startLabel = "Get Started",
+  startHref = "/join",
+  startLabel = "Request access",
 }: {
   signInHref?: string | null;
   signInLabel?: string;
@@ -100,7 +100,7 @@ export function StayConnectedPage({
       </nav>
       <div className="nav-actions" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <Link className="btn btn-b" href={startHref} style={{ minHeight: "46px", padding: "0 20px" }}>
-          {signInHref ? "Create account" : startLabel}
+          {startLabel}
         </Link>
       </div>
     </header>

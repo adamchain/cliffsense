@@ -1,4 +1,5 @@
 import Application, { type ApplicationDoc } from "@/lib/db/models/Application";
+import User from "@/lib/db/models/User";
 import { connectDB } from "@/lib/db/mongodb";
 import { isReviewedRole, newStatusToken } from "@/lib/applications/review";
 
@@ -15,10 +16,14 @@ export async function ensureApplication(
   await connectDB();
   const existing = await Application.findOne({ userId });
   if (existing) return existing;
-  if (!isReviewedRole(accountType)) return null;
+  const user = await User.findById(userId).select("applicationStatus accountType").lean();
+  const waiting = user?.applicationStatus === "pending_review" || user?.applicationStatus === "rejected";
+  if (!waiting && !isReviewedRole(accountType)) return null;
+  const role = isReviewedRole(accountType) ? accountType : "beneficiary";
   return Application.create({
     userId,
-    accountType,
+    accountType: role,
+    entry: isReviewedRole(accountType) ? "authority" : "agreement",
     status: "pending_review",
     statusToken: newStatusToken(),
     timeline: [{ type: "submitted", at: new Date(), note: "Application started." }],

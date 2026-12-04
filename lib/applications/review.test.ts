@@ -40,6 +40,9 @@ describe("canApprove", () => {
   it("is true once at least one document is verified", () => {
     expect(canApprove([{ reviewStatus: "pending" }, { reviewStatus: "verified" }])).toBe(true);
   });
+  it("lets an admin approve a beta agreement without a document", () => {
+    expect(canApprove([], "agreement")).toBe(true);
+  });
 });
 
 describe("newStatusToken", () => {

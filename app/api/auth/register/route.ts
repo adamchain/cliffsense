@@ -9,7 +9,7 @@ import { issueLoginCode } from "@/lib/auth/tokens";
 import { sendEmail } from "@/lib/email/mailer";
 import { renderEmail } from "@/lib/email/template";
 import Application from "@/lib/db/models/Application";
-import { initialApplicationStatus, isReviewedRole, newStatusToken } from "@/lib/applications/review";
+import { newStatusToken } from "@/lib/applications/review";
 import { sendApplicationReceivedEmail } from "@/lib/applications/emails";
 
 const LOGIN_CODE_TTL_MS = 10 * 60 * 1000;
@@ -44,15 +44,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Email already registered" }, { status: 409 });
     }
     const hashedPassword = await bcrypt.hash(password, 12);
-    const onboardingStep = "agreement";
-    const applicationStatus = initialApplicationStatus(accountType);
+    const onboardingStep = "setup";
     const user = await User.create({
       email: email.toLowerCase(),
       hashedPassword,
       name: name.trim(),
       accountType,
       onboardingStep,
-      applicationStatus,
+      applicationStatus: "pending_review",
+      betaAgreementAcceptedAt: new Date(),
     });
     await logActivity({
       userId: user._id,
@@ -61,22 +61,22 @@ export async function POST(req: Request) {
       details: { accountType },
     });
 
-    // Applicants acting for someone else need admin review. Open an Application
-    // with a persistent status token and let them know it was received.
-    if (isReviewedRole(accountType)) {
-      const statusToken = newStatusToken();
-      await Application.create({
-        userId: user._id,
-        accountType,
-        status: "pending_review",
-        statusToken,
-        timeline: [{ type: "submitted", at: new Date(), note: "Application started." }],
-      });
-      try {
-        await sendApplicationReceivedEmail({ to: user.email, statusToken });
-      } catch (e) {
-        console.warn("application received email failed", e);
-      }
+    // Every public agreement waits for an admin. The agreement itself is the
+    // submission, so approval does not require an authorization document.
+    const statusToken = newStatusToken();
+    await Application.create({
+      userId: user._id,
+      accountType,
+      entry: "agreement",
+      status: "pending_review",
+      submittedAt: new Date(),
+      statusToken,
+      timeline: [{ type: "submitted", at: new Date(), note: "Beta agreement accepted." }],
+    });
+    try {
+      await sendApplicationReceivedEmail({ to: user.email, statusToken });
+    } catch (e) {
+      console.warn("application received email failed", e);
     }
 
     // Email a 6-digit code; entering it on the sign-up screen confirms the
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
         heading: "Your sign-in code",
         preheader: `${code} is your Bene-Watch sign-in code.`,
         paragraphs: [
-          "Welcome to Bene-Watch. Enter this code on the sign-up screen to confirm your email and finish creating your account.",
+          "Your beta agreement is in. Enter this code to confirm your email. An admin still has to approve the agreement before the app opens.",
         ],
         code,
         bodyText:

@@ -20,6 +20,7 @@ export type SerializedApplication = {
   id: string;
   userId: string;
   accountType: string;
+  entry: string;
   status: string;
   actingFor: { personName: string; relationship: string };
   submittedAt: string | null;
@@ -55,6 +56,7 @@ export function serializeApplication(
     id: String(app._id),
     userId: String(app.userId),
     accountType: app.accountType,
+    entry: app.entry ?? "authority",
     status: app.status,
     actingFor: {
       personName: app.actingFor?.personName ?? "",

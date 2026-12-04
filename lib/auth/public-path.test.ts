@@ -20,6 +20,7 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/legal/privacy")).toBe(true);
     expect(isPublicPath("/priority-access")).toBe(true);
     expect(isPublicPath("/mco-inquiry")).toBe(true);
+    expect(isPublicPath("/join")).toBe(true);
   });
 });
 

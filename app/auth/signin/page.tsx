@@ -170,8 +170,8 @@ export default function SignInPage() {
             {accountMissing && (
               <p className="text-[13px] font-medium text-[var(--color-cs-danger)]">
                 No account exists for {email.trim()}.{" "}
-                <Link href="/auth/signup" className="font-semibold text-[var(--color-cs-brand)] underline">
-                  Create account
+                <Link href="/join" className="font-semibold text-[var(--color-cs-brand)] underline">
+                  Request access
                 </Link>
               </p>
             )}
@@ -221,8 +221,8 @@ export default function SignInPage() {
         {/* ---------- Create account ---------- */}
         <p className="mt-6 text-center text-sm text-[var(--color-cs-text-secondary)]">
           Don&apos;t have an account?{" "}
-          <Link href="/auth/signup" className="font-semibold text-[var(--color-cs-brand)] hover:underline">
-            Create account
+          <Link href="/join" className="font-semibold text-[var(--color-cs-brand)] hover:underline">
+            Request access
           </Link>
         </p>
       </AuthPageShell>

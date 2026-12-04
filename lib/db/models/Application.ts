@@ -47,8 +47,17 @@ const applicationSchema = new Schema(
     /** Snapshot of the applicant's account type at submission. */
     accountType: {
       type: String,
-      enum: ["family", "fiduciary", "nonprofit"],
+      enum: ["beneficiary", "family", "fiduciary", "nonprofit"],
       required: true,
+    },
+    /**
+     * "agreement" is the public beta agreement. An admin can approve it without
+     * an authorization document. "authority" is the older caregiver document review.
+     */
+    entry: {
+      type: String,
+      enum: ["agreement", "authority"],
+      default: "authority",
     },
     status: {
       type: String,
