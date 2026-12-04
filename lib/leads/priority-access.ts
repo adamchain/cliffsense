@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { BETA_AGREEMENT_VERSION } from "@/lib/legal/beta-participant-agreement";
 
 /** The October 27, 2026 Beta Participant Agreement signed with each registration. */
-export { BETA_AGREEMENT_VERSION as PRIORITY_ACCESS_NOTICE_VERSION } from "@/lib/legal/beta-participant-agreement";
+export const PRIORITY_ACCESS_NOTICE_VERSION = BETA_AGREEMENT_VERSION;
 
 export const BENEFIT_OPTIONS = [
   { id: "medicaid", label: "Medicaid / Medical Assistance" },
