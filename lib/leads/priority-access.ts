@@ -5,8 +5,8 @@ import { BETA_AGREEMENT_VERSION } from "@/lib/legal/beta-participant-agreement";
 export const PRIORITY_ACCESS_NOTICE_VERSION = BETA_AGREEMENT_VERSION;
 
 export const BENEFIT_OPTIONS = [
-  { id: "medicaid", label: "Medicaid / Medical Assistance" },
-  { id: "medicaid_expansion", label: "Medicaid Expansion" },
+  { id: "medicaid", label: "Non-MAGI Medicaid" },
+  { id: "medicaid_expansion", label: "MAGI Medicaid Expansion" },
   { id: "waiver", label: "Medicaid waiver" },
   { id: "mawd", label: "MAWD" },
   { id: "snap", label: "SNAP" },

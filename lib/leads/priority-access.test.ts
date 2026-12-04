@@ -91,8 +91,8 @@ describe("parsePriorityAccess", () => {
 
   it("lists Medicaid Expansion and puts MAWD fourth, without Not sure", () => {
     expect(BENEFIT_OPTIONS.map((option) => option.label)).toEqual([
-      "Medicaid / Medical Assistance",
-      "Medicaid Expansion",
+      "Non-MAGI Medicaid",
+      "MAGI Medicaid Expansion",
       "Medicaid waiver",
       "MAWD",
       "SNAP",
