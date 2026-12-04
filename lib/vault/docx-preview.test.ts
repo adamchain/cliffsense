@@ -34,4 +34,20 @@ describe("docx preview", () => {
     ]);
     expect(docxPlainText(buf)).toBe("Renewal notice\nDue Nov 4.");
   });
+
+  it("keeps the full document when the file page asks for no cap", () => {
+    const body = "A".repeat(800);
+    const xml = Buffer.from(`<w:document><w:p><w:r><w:t>${body}</w:t></w:r></w:p></w:document>`);
+    const buf = zipEntry("word/document.xml", xml, 0);
+    expect(docxPlainText(buf)).toBe(`${"A".repeat(420)}…`);
+    expect(docxPlainText(buf, 0)).toBe(body);
+  });
+
+  it("keeps table cells apart", () => {
+    const xml = Buffer.from(
+      "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>REQ-1</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Alert</w:t></w:r></w:p></w:tc></w:tr></w:tbl>",
+    );
+    const buf = zipEntry("word/document.xml", xml, 0);
+    expect(docxPlainText(buf, 0)).toBe("REQ-1\tAlert");
+  });
 });

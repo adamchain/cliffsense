@@ -13,18 +13,10 @@ import {
   type TxLike,
 } from "@/lib/thresholds/metrics";
 import { loadThresholdDashboardPayload } from "@/lib/thresholds/threshold-dashboard";
+import { categoryLabel } from "@/lib/advisor/actions";
 
 /** Cap on the number of recent transactions included in the advisor context. */
 const RECENT_TX_LIMIT = 40;
-
-const CATEGORY_LABEL: Record<string, string> = {
-  earned_income: "Earned income (wages)",
-  benefit_deposit: "Benefit deposit (unearned)",
-  other_income: "Other income",
-  expense: "Expense",
-  transfer: "Transfer",
-  unclear: "Uncategorized",
-};
 
 const STATUS_LABEL: Record<string, string> = {
   ok: "on track",
@@ -51,7 +43,7 @@ export async function buildAdvisorAccountContext(
   const now = new Date();
   const { prefix } = utcMonthPrefix(now);
 
-  const [dash, connections, txRows] = await Promise.all([
+  const [dash, connections, txRows, recentRows] = await Promise.all([
     loadThresholdDashboardPayload(beneficiaryId),
     BankConnection.find({ beneficiaryId, status: "active" })
       .select({ institutionName: 1, accounts: 1 })
@@ -70,6 +62,20 @@ export async function buildAdvisorAccountContext(
         excludedFromThresholds: 1,
       })
       .sort({ date: -1 })
+      .lean(),
+    Transaction.find({ beneficiaryId })
+      .select({
+        date: 1,
+        name: 1,
+        merchantName: 1,
+        amountCents: 1,
+        userCategory: 1,
+        category: 1,
+        pending: 1,
+        excludedFromThresholds: 1,
+      })
+      .sort({ date: -1, _id: -1 })
+      .limit(RECENT_TX_LIMIT)
       .lean(),
   ]);
 
@@ -204,7 +210,7 @@ export async function buildAdvisorAccountContext(
     lines.push("This month's transaction categories:");
     for (const [key, g] of catTotals) {
       lines.push(
-        `- ${CATEGORY_LABEL[key] ?? key}: ${g.count} transaction${g.count === 1 ? "" : "s"}, ${formatPlainUsdFromCents(
+        `- ${categoryLabel(key)}: ${g.count} transaction${g.count === 1 ? "" : "s"}, ${formatPlainUsdFromCents(
           g.cents,
         )} total.`,
       );
@@ -228,26 +234,24 @@ export async function buildAdvisorAccountContext(
     }
   }
 
-  // --- Recent transactions (bounded) ---
-  if (txRows.length > 0) {
+  // --- Recent transactions (bounded, any month) ---
+  if (recentRows.length > 0) {
     lines.push("");
-    const shown = txRows.slice(0, RECENT_TX_LIMIT);
     lines.push(
-      `Recent transactions this month (${shown.length} of ${txRows.length} shown, newest first; negative = money in):`,
+      `Recent transactions (${recentRows.length} newest, any month; negative = money in). Dates below are exact:`,
     );
-    for (const t of shown) {
+    for (const t of recentRows) {
       const label = t.merchantName || t.name || "Transaction";
+      const bankLabel = "category" in t && t.category ? `bank called it ${t.category}` : null;
       const flags = [
-        CATEGORY_LABEL[t.userCategory ?? "unclear"] ?? t.userCategory,
+        categoryLabel(t.userCategory),
+        bankLabel,
         t.pending ? "pending" : null,
         t.excludedFromThresholds ? "excluded from limits" : null,
       ]
         .filter(Boolean)
         .join(", ");
-      lines.push(`- ${t.date} ${label}: ${formatSignedUsd(t.amountCents)} (${flags}).`);
-    }
-    if (txRows.length > RECENT_TX_LIMIT) {
-      lines.push(`- …and ${txRows.length - RECENT_TX_LIMIT} more this month not listed.`);
+      lines.push(`- id ${t._id} | ${t.date} ${label}: ${formatSignedUsd(t.amountCents)} (${flags}).`);
     }
   }
 

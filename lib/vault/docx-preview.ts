@@ -23,7 +23,11 @@ export function bufferFromStored(content: unknown): Buffer {
   return Buffer.alloc(0);
 }
 
-/** First plain-text lines of a .docx, for the vault card preview. */
+/**
+ * Plain text of a .docx.
+ * The vault list passes the default cap for card snippets.
+ * The file page passes 0 so the scrollable preview is the whole document.
+ */
 export function docxPlainText(buf: Buffer, maxChars = 420): string {
   const xml = readZipEntry(buf, "word/document.xml");
   if (!xml) return "";
@@ -31,6 +35,10 @@ export function docxPlainText(buf: Buffer, maxChars = 420): string {
     .toString("utf8")
     .replace(/<w:tab\/>/g, "\t")
     .replace(/<w:br\/>/g, "\n")
+    .replace(/<\/w:p>\s*<\/w:tc>/g, "\t")
+    .replace(/<\/w:p>\s*<\/w:tr>/g, "\n")
+    .replace(/<\/w:tr>/g, "\n")
+    .replace(/<\/w:tc>/g, "\t")
     .replace(/<\/w:p>/g, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&amp;/g, "&")
@@ -42,7 +50,7 @@ export function docxPlainText(buf: Buffer, maxChars = 420): string {
     .replace(/\n{3,}/g, "\n\n")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
-  if (text.length <= maxChars) return text;
+  if (maxChars <= 0 || text.length <= maxChars) return text;
   return `${text.slice(0, maxChars).trimEnd()}…`;
 }
 

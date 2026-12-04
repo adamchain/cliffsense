@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Types } from "mongoose";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { logActivity } from "@/lib/activity/log-activity";
@@ -7,6 +8,8 @@ import { connectDB } from "@/lib/db/mongodb";
 import { getActiveBeneficiaryForUser } from "@/lib/beneficiaries/active";
 import { assertBeneficiaryAccess } from "@/lib/beneficiaries/access";
 import { buildAdvisorAccountContext } from "@/lib/advisor/account-context";
+import { performAdvisorAction } from "@/lib/advisor/perform-action";
+import { advisorRequestBody, continueAdvisorStream } from "@/lib/advisor/stream-reply";
 import { CHAT_FILE_MAX_BYTES, CHAT_FILE_MEDIA, chatFileMediaType } from "@/lib/advisor/chat-files";
 import VaultDocument from "@/lib/db/models/Document";
 
@@ -42,6 +45,10 @@ Ground rules (every response):
 - If a question is outside benefits or Bene-Watch product help, gently redirect.
 - Keep answers concise (3-6 short paragraphs or a tight bulleted list). Use everyday language.
 - You may be given a "LIVE ACCOUNT CONTEXT" block with the user's real Bene-Watch data — enrolled programs, this month's income (earned vs unearned, with exclusions applied), account balances, transaction categories, limit/threshold status, and recent transactions. When it's present, ANSWER FROM IT: cite the user's actual figures and category breakdowns directly. Do NOT tell the user to "go check the Limits screen" or "review your data" — you can already see it. Never invent figures that aren't in the context or general program rules; if a needed number isn't in the context, say what's missing.
+
+Actions you can take inside the app, using the tools. Never write a function call, a tool name, or a code block in the reply. If you have not received a tool result in this turn, nothing was changed. Do not say you did one of these unless the tool result says it succeeded. Do not read transaction ids aloud. Use the transaction date from the account context exactly. A bank label such as Employment Income is not the Bene-Watch category.
+- recategorize_transaction: change one bank transaction to earned income, a benefit deposit, other income, an expense, a transfer, or uncategorized. Use it when the user asks to categorize or recategorize a deposit or charge. If more than one transaction matches, ask which one. Do not invent a date.
+- schedule_email_reminder: save a one-off reminder. The existing reminder job emails it once on that date. It does not repeat. Offer the timing the user already named, then call the tool only after they say yes, or when they directly ask you to email them. Pass that timing through unchanged: later today stays later today, and is not "in a week". Then tell them the date from the tool result and that it is on Tasks.
 
 When a user asks "how do I fix" being over or near a limit, give practical, actionable options without making an eligibility determination. Draw on real program mechanisms where relevant: income exclusions and disregards, work incentives (SSI's $65 + ½ earned exclusion, SSDI Trial Work Period / IRWE / Extended Period of Eligibility), MAWD for workers with disabilities, ABLE accounts to shelter savings, Medicaid spend-down / Medically Needy, adjunctive eligibility, and what to report and to whom (and by when). Always close by pointing the user to the administering agency or a benefits counselor for the actual determination.
 
@@ -112,10 +119,12 @@ export async function POST(req: Request) {
   // answer from real figures instead of deflecting to a screen. Best-effort —
   // failures degrade gracefully to the generic (no-data) advisor.
   let accountContext: string | null = null;
+  let beneficiaryId: Types.ObjectId | null = null;
   try {
     await connectDB();
     const primary = await getActiveBeneficiaryForUser(session.user.id);
     if (primary) {
+      beneficiaryId = primary._id;
       accountContext = await buildAdvisorAccountContext(primary._id);
     }
   } catch (e) {
@@ -155,16 +164,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
+  const tokenLimit = Number.isFinite(maxTokens) ? maxTokens : 1024;
   const upstream = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers,
-    body: JSON.stringify({
-      model,
-      max_tokens: Number.isFinite(maxTokens) ? maxTokens : 1024,
-      stream: true,
-      system: systemBlocks,
-      messages: anthropicMessages,
-    }),
+    body: JSON.stringify(
+      advisorRequestBody({
+        model,
+        maxTokens: tokenLimit,
+        system: systemBlocks,
+        messages: anthropicMessages,
+      }),
+    ),
   }).catch((e: Error) => {
     console.error("advisor upstream fetch failed", e);
     return null;
@@ -185,55 +196,41 @@ export async function POST(req: Request) {
   const userId = session.user.id;
   const lastUser = parsed.data.messages.filter((m) => m.role === "user").at(-1)?.content ?? "";
   const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
-  const upstreamBody = upstream.body;
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const reader = upstreamBody.getReader();
-      let buffer = "";
       let reply = "";
+      let toolsRun = 0;
       let inputTokens: number | null = null;
       let outputTokens: number | null = null;
       let cacheReadTokens: number | null = null;
       let cacheCreateTokens: number | null = null;
-
       try {
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          let nl: number;
-          while ((nl = buffer.indexOf("\n")) !== -1) {
-            const line = buffer.slice(0, nl).trim();
-            buffer = buffer.slice(nl + 1);
-            if (!line.startsWith("data:")) continue;
-            const payload = line.slice(5).trim();
-            if (!payload || payload === "[DONE]") continue;
-            try {
-              const evt = JSON.parse(payload) as {
-                type?: string;
-                delta?: { type?: string; text?: string };
-                message?: { usage?: Record<string, number> };
-                usage?: Record<string, number>;
-              };
-              if (evt.type === "content_block_delta" && evt.delta?.type === "text_delta") {
-                const t = evt.delta.text ?? "";
-                reply += t;
-                controller.enqueue(encoder.encode(t));
-              } else if (evt.type === "message_start") {
-                const u = evt.message?.usage ?? {};
-                inputTokens = u.input_tokens ?? null;
-                cacheReadTokens = u.cache_read_input_tokens ?? null;
-                cacheCreateTokens = u.cache_creation_input_tokens ?? null;
-              } else if (evt.type === "message_delta") {
-                outputTokens = evt.usage?.output_tokens ?? outputTokens;
-              }
-            } catch {
-              // ignore keepalive pings / non-JSON lines
-            }
-          }
-        }
+        const result = await continueAdvisorStream({
+          first: upstream,
+          headers,
+          model,
+          maxTokens: tokenLimit,
+          system: systemBlocks,
+          messages: anthropicMessages,
+          onText: (delta) => {
+            reply += delta;
+            controller.enqueue(encoder.encode(delta));
+          },
+          runTool: (name, input) =>
+            performAdvisorAction({
+              name,
+              raw: input,
+              userId,
+              beneficiaryId,
+              userText: lastUser,
+            }),
+        });
+        toolsRun = result.toolsRun;
+        inputTokens = result.inputTokens;
+        outputTokens = result.outputTokens;
+        cacheReadTokens = result.cacheReadTokens;
+        cacheCreateTokens = result.cacheCreateTokens;
       } catch (e) {
         console.error("advisor stream error", e);
       } finally {
@@ -246,6 +243,7 @@ export async function POST(req: Request) {
             model,
             hasAccountContext: Boolean(accountContext),
             attachmentCount,
+            toolsRun,
             promptChars: lastUser.length,
             replyChars: reply.length,
             inputTokens,

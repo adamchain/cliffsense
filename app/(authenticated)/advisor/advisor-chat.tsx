@@ -34,8 +34,8 @@ type VaultRow = {
 const SUGGESTIONS = [
   "How is my income being categorized this month — earned vs unearned?",
   "Am I close to any of my benefit limits right now?",
+  "Email me a reminder in a week to check my wages",
   "Which exclusions apply to my wages for SSI this month?",
-  "Review my recent deposits — is there anything I should report?",
 ];
 
 function genId() {
@@ -389,6 +389,7 @@ export function AdvisorChat({
           <div>
             <div className="mb-3 max-w-[80%] self-start rounded-[20px] rounded-bl-md bg-[#e9e9eb] px-3.5 py-2.5 text-[15px] leading-snug text-black">
               Hi — I&apos;m your benefits advisor. Ask me anything, or drop a PDF or image from the Vault.
+              I can recategorize a transaction, or email you a one-off reminder.
             </div>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.slice(0, 3).map((s) => (

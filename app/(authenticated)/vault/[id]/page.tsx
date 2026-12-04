@@ -42,7 +42,7 @@ export default async function VaultDetailPage({
   const isImage = doc.mimeType.startsWith("image/");
   const isPdf = doc.mimeType === "application/pdf";
   const isDocx = isDocxFile(doc.filename, doc.mimeType);
-  const docxPreview = isDocx ? docxPlainText(bufferFromStored(doc.content)) : "";
+  const docxPreview = isDocx ? docxPlainText(bufferFromStored(doc.content), 0) : "";
 
   return (
     <>
