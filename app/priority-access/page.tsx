@@ -23,7 +23,7 @@ export default async function PriorityAccessPage({
           <div className="wrap">
             <div className="lead-intro">
               <p className="cap" style={{ margin: 0, color: "#C26C07" }}>
-                Revised October 27, 2026
+                Revised December 5, 2026
               </p>
               <h1>Beta Participant Agreement and Privacy Notice</h1>
               <p className="dek">

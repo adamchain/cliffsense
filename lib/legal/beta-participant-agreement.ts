@@ -1,5 +1,5 @@
-/** Plain-language contract dated October 27, 2026, marked ready for signature. */
-export const BETA_AGREEMENT_VERSION = "2026-10-27";
+/** Plain-language contract dated December 5, 2026. */
+export const BETA_AGREEMENT_VERSION = "2026-12-05";
 
 export const STORY_USE_OPTIONS = [
   { id: "first_name", label: "First name only" },
@@ -13,6 +13,44 @@ export const STORY_USE_OPTIONS = [
 
 export type StoryUse = (typeof STORY_USE_OPTIONS)[number]["id"];
 
+export const BETA_AGREEMENT_CAPACITIES = [
+  { id: "self", label: "For myself" },
+  { id: "authorized_representative", label: "As an authorized representative" },
+] as const;
+
+export type BetaAgreementCapacity = (typeof BETA_AGREEMENT_CAPACITIES)[number]["id"];
+
+/** Required, unchecked boxes. Wording tracks the December 5 agreement and the enrollment screen. */
+export const BETA_AGREEMENT_ACKNOWLEDGMENTS = [
+  {
+    id: "experimental",
+    label:
+      "I understand that Bene-Watch is experimental software and may provide incorrect information or miss important alerts.",
+  },
+  {
+    id: "responsible",
+    label:
+      "I understand that I remain responsible for my benefit requirements, deadlines, and government submissions.",
+  },
+  {
+    id: "section6",
+    label:
+      "I have read and agree to Section 6, including its release of ordinary-negligence claims, excluded damages, and liability cap, subject to the stated exceptions.",
+  },
+  {
+    id: "privacy",
+    label:
+      "I have read the Privacy Notice in Section 7 and understand how my information may be used and shared.",
+  },
+  {
+    id: "authority",
+    label:
+      "I have the necessary consent or legal authority to provide any information about another person.",
+  },
+] as const;
+
+export const BETA_AGREEMENT_ACK_IDS = BETA_AGREEMENT_ACKNOWLEDGMENTS.map((item) => item.id);
+
 type Block =
   | { kind: "p"; text: string }
   | { kind: "ul"; items: string[] };
@@ -23,7 +61,7 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
     blocks: [
       {
         kind: "p",
-        text: "Bene-Watch is a new, unfinished tool that helps people and caregivers organize benefit deadlines, notices, documents, reporting tasks, and caregiver coordination. We are testing it to find mistakes and confusing features. Features may change, break, or be removed without notice.",
+        text: "Bene-Watch is a new, unfinished tool that helps people and caregivers organize benefit deadlines, notices, documents, reporting tasks, and caregiver coordination. We are testing it to find mistakes and confusing features. Features may change, break, or be removed without notice. The initial pilot is approximately 90 days. Section 12 describes what this beta includes. There is no automatic conversion to a paid subscription. Any later evaluation follow-up requires your separate agreement.",
       },
     ],
   },
@@ -55,7 +93,7 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
           "make or control any government decision about eligibility, benefits, coverage, payments, or appeals;",
           "guarantee that a benefit will continue, that an agency will accept something, or that an alert is complete or correct;",
           "replace COMPASS/myCOMPASS, the Pennsylvania Department of Human Services (DHS), the Social Security Administration (SSA), Medicare, your health plan, or any official process;",
-          "file or send anything to an agency for you unless we identify a specific feature as active and you authorize that submission; or",
+          "file or send anything to an agency for you during this beta. Uploading to the Vault or marking a task complete does not constitute submission to, receipt by, or acceptance by an agency; or",
           "act as your lawyer, accountant, financial or tax adviser, doctor, guardian, representative payee, or government representative.",
         ],
       },
@@ -68,6 +106,14 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
         kind: "p",
         text: "Everything in Bene-Watch is for education and organization. It is not legal, tax, financial, medical, or personal benefits advice, and using it does not create an attorney-client or other professional relationship with P3 Development Partners LLC or the beta team. If a decision could affect your eligibility, appeal rights, overpayments, taxes, trusts, or work incentives, please check with the agency or a qualified professional.",
       },
+      {
+        kind: "p",
+        text: "Participation in Bene-Watch, including communications with its founders, developers, or support personnel about the platform, does not by itself establish an attorney-client, fiduciary, advisory, or other professional relationship with any of them. Any separate professional engagement must be independently established.",
+      },
+      {
+        kind: "p",
+        text: "AI-assisted guidance. Where enabled, Bene-Watch uses artificial intelligence and automated tools to provide explanations, identify potential issues, and assist with organizational tasks, including document or form review where available. AI-generated information may be inaccurate, incomplete, outdated, or based on incorrect assumptions. It may misunderstand your circumstances, misread a document, invent or misstate a source, or misapply a benefit rule. Independently verify information that could materially affect your benefits, reporting obligations, financial decisions, or appeal rights before acting or deciding not to act. AI output is not an official determination or a professional opinion.",
+      },
     ],
   },
   {
@@ -75,13 +121,13 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
     blocks: [
       {
         kind: "p",
-        text: "Benefit rules and deadlines change. Official agency notices and current rules always control over anything in Bene-Watch. You stay responsible for:",
+        text: "Benefit rules and deadlines change. Official agency notices and applicable current rules take priority over Bene-Watch information, although an agency notice itself may be disputed or wrong. If a notice appears incorrect or conflicts with Bene-Watch, promptly seek clarification from the agency or a qualified adviser; do not assume an appeal or response deadline has been extended. You stay responsible for:",
       },
       {
         kind: "ul",
         items: [
           "reading your official notices and confirming deadlines;",
-          "checking any assisted form and supporting records for accuracy and completeness, and deciding whether, when, and how to send anything to an agency;",
+          "confirming that the correct government forms are used, checking all information and supporting records for accuracy and completeness, submitting required information through official channels by the applicable deadlines, retaining proof of receipt, and following up with the agency;",
           "keeping your own copies of important notices, submissions, and receipts;",
           "giving us information that is accurate to the best of your knowledge, and only information you are allowed to share;",
           "protecting your password and telling us quickly if you think someone else got in;",
@@ -93,14 +139,22 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
         kind: "p",
         text: "Please do not rely on Bene-Watch as your only source for a deadline, reporting duty, or appeal right.",
       },
+      {
+        kind: "p",
+        text: "We may review important entries against records you provide. Such review is limited to available information and does not guarantee eligibility, document completeness, or that no newer notice exists. We cannot automatically observe your agency case or benefit outcome. Continue using your usual assistance.",
+      },
+      {
+        kind: "p",
+        text: "Bene-Watch does not provide emergency services, continuous personal supervision, or around-the-clock account monitoring. Communications with Bene-Watch personnel do not suspend or extend government deadlines. If a deadline is close, promptly contact the agency or your usual qualified adviser.",
+      },
     ],
   },
   {
-    title: "6. Beta risks",
+    title: "6. Beta risks, release, and limitation of liability",
     blocks: [
       {
         kind: "p",
-        text: "Because this is pre-release software, it may have errors, missed or late alerts, wrong calculations, sync problems, or outages. Something important may be missed or misread. By joining, you accept these ordinary risks of testing early software.",
+        text: "Because this is pre-release software, it may have errors, missed or late alerts, wrong calculations, sync problems, or outages. Something important may be missed or misread. By joining, you accept these ordinary risks of testing early software. The absence of an alert, reminder, or warning does not mean that you remain eligible, that no reporting obligation exists, or that no action is required. Bene-Watch does not continuously verify all changes in your circumstances or independently monitor all government records, notices, or decisions.",
       },
       {
         kind: "p",
@@ -108,15 +162,27 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
       },
       {
         kind: "p",
-        text: "Subject to the exceptions below, you release P3 Development Partners LLC and its officers, members, employees, contractors, and agents from claims arising solely from the ordinary beta-testing risks described above, including claims of ordinary negligence in operating the beta. To the extent the law allows, those persons and the company are not liable for indirect, incidental, special, consequential, or punitive damages, including benefit, income, service, data, or opportunity losses arising from use of, or inability to use, the beta.",
+        text: "Protected Parties. P3 Development Partners LLC, doing business as Bene-Watch, and its current and former founders, co-founders, members, managers, officers, directors, employees, software developers, contractors, agents, and representatives acting in their respective capacities on behalf of Bene-Watch are collectively the “Protected Parties.”",
       },
       {
         kind: "p",
-        text: "For claims not excluded, the combined total liability of P3 Development Partners LLC and those persons arising from the beta is limited to the greater of the amount you paid P3 Development Partners LLC for the beta in the three months before the event or $100.",
+        text: "Release of ordinary negligence. To the extent permitted by law and subject to the exceptions below, you release the Protected Parties from claims arising solely from the ordinary beta-testing risks described above, including claims of ordinary negligence in designing, developing, maintaining, supporting, or operating the beta.",
       },
       {
         kind: "p",
-        text: "These risk, release, warranty, and liability provisions do not cover fraud, intentional wrongdoing, recklessness, gross negligence, unlawful handling of personal information, or liability or rights that the law does not allow to be waived or limited.",
+        text: "Excluded damages. To the extent the law allows and subject to the exceptions below, the Protected Parties are not liable for indirect, incidental, special, consequential, or punitive damages, including benefit, income, service, data, or opportunity losses arising from use of, or inability to use, the beta.",
+      },
+      {
+        kind: "p",
+        text: "Liability cap. To the extent permitted by law and subject to the exceptions below, for claims not excluded, the combined total liability of all Protected Parties arising from the beta is limited to the greater of the amount you paid P3 Development Partners LLC for the beta in the three months before the event or $100.",
+      },
+      {
+        kind: "p",
+        text: "Exceptions. These risk, release, warranty, and liability provisions do not cover fraud, intentional wrongdoing, recklessness, gross negligence, unlawful handling of personal information, or liability or rights that the law does not allow to be waived or limited.",
+      },
+      {
+        kind: "p",
+        text: "The Protected Parties are intended third-party beneficiaries of the applicable release, warranty disclaimer, and liability limitations in this agreement and may enforce those provisions directly to the extent permitted by law.",
       },
     ],
   },
@@ -125,7 +191,7 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
     blocks: [
       {
         kind: "p",
-        text: "What we may handle: your contact details; benefit programs, dates, household and caregiver information; documents you upload (which may include health, disability, financial, tax, identity, or benefit information); financial data you choose to connect; messages and feedback; and basic device and usage data.",
+        text: "What we may handle: your contact details; benefit programs, dates, household and caregiver information; documents you upload (which may include health, disability, financial, tax, identity, or benefit information); financial data you choose to connect; messages and feedback; and basic device and usage data. Provide only records relevant to the supported task. Do not provide passwords or authentication codes.",
       },
       {
         kind: "p",
@@ -133,11 +199,15 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
       },
       {
         kind: "p",
+        text: "Pilot review: By signing, you authorize designated personnel with a need to operate and evaluate the beta to review relevant profile entries, uploaded records, corrections, reminder activity, task updates, and follow-up responses. Access is limited by role and purpose. This permission does not authorize direct access to agency or other accounts, or disclosure of identifiable records to sponsors or independent evaluators without separate permission or another lawful basis.",
+      },
+      {
+        kind: "p",
         text: "Sharing: We never sell your benefit, health, or financial information. We share it only with (a) service providers who host, secure, or support the beta under appropriate contracts, (b) people you authorize, (c) authorities when the law requires, and (d) a buyer or successor if the business is sold, under the same protections. The service providers used for this beta are Railway (application hosting), MongoDB Atlas (database and uploaded files), Plaid (bank connection), Mailgun (email), and Anthropic (the in-app advisor, only when you use it).",
       },
       {
         kind: "p",
-        text: "Connected accounts: If you connect a bank or other outside service, its own terms and privacy rules also apply, and we do not control it. Connected data is a prompt for you to review; it is not treated as official countable income or resources.",
+        text: "Connected accounts: If you connect a bank or other outside service, its own terms and privacy rules also apply, and we do not control it. Connected data is a prompt for you to review; a bank deposit is not automatically countable income or a countable resource. Bene-Watch does not hold or move money. Connecting an account is optional and requires your separate authorization.",
       },
       {
         kind: "p",
@@ -150,10 +220,10 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
           "The site is served over HTTPS.",
           "Passwords are stored only as a hash, and sign-in and password reset use emailed codes.",
           "Bank sign-in happens on Plaid’s screen. Bene-Watch stores only an AES-256-GCM encrypted access token, never your bank password, and cannot move money.",
-          "Uploaded documents and account records are stored in MongoDB Atlas.",
+          "Uploaded documents and account records are stored in MongoDB Atlas. Card numbers and similar secrets entered in the Vault’s secure-item fields are stored as AES-256-GCM ciphertext. Ordinary uploaded files are stored as the files you upload; this agreement does not claim a separate encryption layer on every file.",
           "Account and alert email goes through Mailgun to the address you choose.",
-          "If you use the in-app advisor, your question and a snapshot of your programs, income, balances, and recent transactions are sent to Anthropic to generate the reply. They are not stored as a chat history.",
-          "You can delete your account in Settings. This removes those records from the application database and attempts to revoke the bank connection.",
+          "If you use the in-app advisor, your question, a snapshot of your programs, income, balances, and recent transactions, and any PDF or image you choose to attach (including a file from the Vault) are sent to Anthropic to generate the reply. Vault files are not sent unless you attach them. Bene-Watch stores the conversation in the application database so you can reopen it. We do not use those conversations to train our own models. How long Anthropic keeps a request is governed by Anthropic’s API terms, which we do not control.",
+          "You can delete your account in Settings. This initiates deletion of those records from the application database and attempts to revoke the bank connection, subject to the retention limits below.",
           "We do not sell your information, and we do not send it to any government agency unless you ask us to or the law requires it (see Sharing above). No system is perfectly secure. If your information is breached, we will notify you as the law requires.",
         ],
       },
@@ -190,7 +260,7 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
     blocks: [
       {
         kind: "p",
-        text: "You can stop at any time by emailing support@bene-watch.com or by deleting your account in Settings. We may pause or end your access for security, legal, misuse, unclear authority, or product reasons. Stopping does not undo lawful handling of your information before you left. Please export any records you need before the beta ends.",
+        text: "You can decline further evaluation follow-up or stop at any time by emailing support@bene-watch.com or by deleting your account in Settings. We may pause or end your access for security, legal, misuse, unclear authority, or product reasons. Stopping does not undo lawful handling of your information before you left. Please export any records you need before the beta ends.",
       },
     ],
   },
@@ -203,13 +273,26 @@ export const BETA_AGREEMENT_SECTIONS: { title: string; blocks: Block[] }[] = [
       },
     ],
   },
+  {
+    title: "12. Your pilot plan",
+    blocks: [
+      {
+        kind: "p",
+        text: "The pilot you are joining is the current Bene-Watch beta in your account. It identifies the features actually enabled and their limitations. It does not promise a benefit outcome. There is no separate written plan unless we give you one. When a detail below applies, it is taken from your enrollment:",
+      },
+      {
+        kind: "ul",
+        items: [
+          "Participant name, and beneficiary name if different.",
+          "Whether you are signing for yourself or as an authorized representative.",
+          "Start date. The initial pilot is about 90 days. There is no automatic paid subscription.",
+          "Benefits, tools, and help that are actually enabled, and the tasks you still handle outside Bene-Watch.",
+          "Support at support@bene-watch.com. A further evaluation follow-up requires a separate agreement.",
+          "Authorized helpers, if any. Their access is limited to what you set in the product, and authority is verified separately.",
+        ],
+      },
+    ],
+  },
 ];
 
-export const BETA_AGREEMENT_UNDERSTANDINGS = [
-  "Bene-Watch is a beta tool and may be wrong, late, or unavailable.",
-  "It does not make government decisions or guarantee my benefits, and it is not legal, tax, financial, medical, or benefits advice.",
-  "I am still responsible for checking official notices and deadlines and for what I submit.",
-  "I accept the ordinary risks of testing early software and understand the limited release and liability provisions in Section 6, subject to the exceptions stated there.",
-  "I have read (or had read to me) the privacy terms in Section 7.",
-  "If I enter someone else’s information, I have the authority or permission to do so.",
-];
+export const BETA_AGREEMENT_UNDERSTANDINGS = BETA_AGREEMENT_ACKNOWLEDGMENTS.map((item) => item.label);

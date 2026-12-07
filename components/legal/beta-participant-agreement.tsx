@@ -53,10 +53,10 @@ export function BetaParticipantAgreement({ onReachedEnd }: { onReachedEnd: (reac
         tabIndex={0}
         aria-label="Beta Participant Agreement and Privacy Notice"
       >
-        <p className="beta-contract-kicker">Revised October 27, 2026 · Ready for signature</p>
+        <p className="beta-contract-kicker">Revised December 5, 2026</p>
         <h2>Beta Participant Agreement and Privacy Notice</h2>
         <p className="beta-contract-short">
-          Short version: This is a test (“beta”) of a new tool. It can be wrong. It does not replace official notices or professional advice. You stay in charge of your benefits. We will protect your information and will never sell it. You can leave any time.
+          Short version: This is a test (“beta”) of a new tool. It can be wrong. It does not replace official notices or professional advice. You stay in charge of your benefits. We use safeguards to protect your information and will never sell it. You can leave any time.
         </p>
         <p>
           This agreement is between P3 Development Partners LLC, doing business as Bene-Watch (“Bene-Watch,” “we,” “us,” or “our”), and the person signing below, either for themselves or for an identified beneficiary within the signer’s legal authority (“you”). It covers voluntary participation in the Bene-Watch beta. Please ask us to explain anything, or have someone you trust read it with you.
@@ -85,7 +85,7 @@ export function BetaParticipantAgreement({ onReachedEnd }: { onReachedEnd: (reac
             ))}
           </ul>
           <p className="beta-contract-note">
-            Version {BETA_AGREEMENT_VERSION}. Typing your name is your electronic signature on this agreement.
+            Version {BETA_AGREEMENT_VERSION}. By affirmatively accepting this agreement and typing your name as your electronic signature, you agree to its terms. A helper without authority may assist but may not accept for the participant.
           </p>
         </section>
         <div ref={endRef} className="beta-contract-end" />

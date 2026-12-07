@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { BETA_AGREEMENT_VERSION } from "@/lib/legal/beta-participant-agreement";
 
-/** The October 27, 2026 Beta Participant Agreement signed with each registration. */
+/** The December 5, 2026 Beta Participant Agreement signed with each registration. */
 export const PRIORITY_ACCESS_NOTICE_VERSION = BETA_AGREEMENT_VERSION;
 
 export const BENEFIT_OPTIONS = [
