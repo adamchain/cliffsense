@@ -4,8 +4,8 @@
 :scope.lead-page .bwnav{position:sticky;top:16px;left:auto;right:auto;margin:16px auto 0;width:min(1240px,calc(100% - 32px));max-width:none;z-index:30}
 .bwnav .bwlogo{display:flex;align-items:center}
 .bwnav .bwlogo img{height:34px;width:auto;display:block}
-.bwlinks{display:flex;gap:28px;align-items:center}
-.bwlinks a{font-size:15px;font-weight:600;color:#0F2F5F;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.bwlinks{display:flex;gap:24px;align-items:center}
+.bwlinks a{white-space:nowrap;font-size:15px;font-weight:600;color:#0F2F5F;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
 .bwlinks a:hover{color:#1A7CF0}
 .bwlinks a[aria-current="page"]{color:#1A7CF0;border-bottom-color:#1A7CF0}
 .bwsign{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:#111B2E;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none}
@@ -17,7 +17,7 @@
 .bwmenu .panel{position:absolute;right:0;top:56px;min-width:240px;background:#FFFFFF;border-radius:18px;box-shadow:0 20px 50px -14px rgba(0,0,0,.45);padding:10px;display:flex;flex-direction:column}
 .bwmenu .panel a{padding:12px 14px;border-radius:12px;font-weight:600;color:#0F2F5F;text-decoration:none;font-size:16px}
 .bwmenu .panel a:hover,.bwmenu .panel a[aria-current="page"]{background:#EEF4FF;color:#1A7CF0}
-@media (max-width:1060px){.bwlinks{display:none}.bwmenu{display:block}}
+@media (max-width:1180px){.bwlinks{display:none}.bwmenu{display:block}}
 @media (max-width:720px){.bwnav{top:14px;left:14px;right:14px;height:62px;padding:0 10px 0 18px}.bwnav .bwlogo img{height:28px}.bwsign{min-height:42px;padding:0 16px;font-size:14px}}
 .bwfoot{background:#FFFFFF;padding-top:72px;padding-bottom:44px;border-top:1px solid rgba(17,27,46,.08);font-family:var(--font-jakarta),system-ui,sans-serif;color:#111B2E}
 .bwfoot .fwrap{max-width:1200px;margin:0 auto;padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px));box-sizing:border-box}

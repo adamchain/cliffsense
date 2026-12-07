@@ -10,6 +10,7 @@ const PUBLIC_PREFIXES = [
   "/how-it-works",
   "/partners",
   "/pilot",
+  "/press",
   "/priority-access",
   "/mco-inquiry",
   "/resources",

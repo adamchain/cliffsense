@@ -96,6 +96,7 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/how-it-works") ||
       pathname.startsWith("/partners") ||
       pathname.startsWith("/pilot") ||
+      pathname.startsWith("/press") ||
       pathname.startsWith("/priority-access") ||
       pathname.startsWith("/mco-inquiry") ||
       pathname.startsWith("/resources") ||

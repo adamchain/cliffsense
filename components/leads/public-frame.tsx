@@ -7,6 +7,7 @@ const LINKS = [
   ["/testimonials", "Testimonials"],
   ["/pilot", "Pilot Program"],
   ["/partners", "Strategic Partners"],
+  ["/press", "Press & Events"],
   ["/contact", "Contact"],
 ] as const;
 
