@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BETA_AGREEMENT_ACK_IDS } from "@/lib/legal/beta-participant-agreement";
 import { BENEFIT_OPTIONS, betaStatusAfterResubmit, parsePriorityAccess } from "./priority-access";
 
 const base = {
@@ -7,6 +8,8 @@ const base = {
   zipOrCounty: "19010",
   programInterests: ["snap"],
   signature: "Ada Lovelace",
+  capacity: "self",
+  acknowledgments: [...BETA_AGREEMENT_ACK_IDS],
   marketingOptIn: false,
   referral: "home",
   companyWebsite: "",

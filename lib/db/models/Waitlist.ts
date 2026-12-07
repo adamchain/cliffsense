@@ -27,6 +27,8 @@ const waitlistSchema = new Schema(
     marketingOptIn: { type: Boolean, default: false },
     unsubscribedAt: { type: Date, default: null },
     signature: { type: String, default: "", trim: true },
+    agreementCapacity: { type: String, default: "", trim: true },
+    agreementAcknowledgments: { type: [String], default: [] },
     privacyVersion: { type: String, default: "" },
     privacyAcceptedAt: { type: Date },
     referral: { type: String, default: "" },

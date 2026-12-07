@@ -9,7 +9,18 @@ import { logActivity } from "@/lib/activity/log-activity";
 import { emitDacMarriageAlert, emitHouseholdChangeAlert, isMarriedStatus } from "@/lib/alerts/evaluate-scenario-alerts";
 import { sendAlertEmailsForNewAlerts } from "@/lib/email/dispatch-alerts";
 import { sendAlertPushForNewAlerts } from "@/lib/push/dispatch-push";
+import { hasCurrentBetaAgreement } from "@/lib/onboarding/beta-agreement";
 import { stepRequiresBetaAgreement } from "@/lib/onboarding/steps";
+import {
+  BETA_AGREEMENT_ACK_IDS,
+  BETA_AGREEMENT_CAPACITIES,
+  BETA_AGREEMENT_VERSION,
+} from "@/lib/legal/beta-participant-agreement";
+
+const capacityIds = BETA_AGREEMENT_CAPACITIES.map((item) => item.id) as [
+  (typeof BETA_AGREEMENT_CAPACITIES)[number]["id"],
+  ...(typeof BETA_AGREEMENT_CAPACITIES)[number]["id"][],
+];
 
 const patchSchema = z.object({
   name: z.string().min(1).max(120).optional(),
@@ -32,6 +43,8 @@ const patchSchema = z.object({
     .optional(),
   betaAgreementAccepted: z.literal(true).optional(),
   betaAgreementSignature: z.string().trim().min(2).max(120).optional(),
+  betaAgreementCapacity: z.enum(capacityIds).optional(),
+  betaAgreementAcknowledgments: z.array(z.string()).optional(),
   notificationPrefs: z
     .object({
       email: z.string().email().optional().or(z.literal("")),
@@ -93,23 +106,48 @@ export async function PATCH(req: Request) {
     walkthroughCompleted,
     betaAgreementAccepted,
     betaAgreementSignature,
+    betaAgreementCapacity,
+    betaAgreementAcknowledgments,
   } = parsed.data;
   if (betaAgreementAccepted && !betaAgreementSignature) {
     return NextResponse.json({ error: "Type your name to sign the beta agreement." }, { status: 400 });
   }
-  if (betaAgreementAccepted && betaAgreementSignature && !user.betaAgreementAcceptedAt) {
-    user.betaAgreementAcceptedAt = new Date();
+  if (betaAgreementAccepted && betaAgreementSignature && !hasCurrentBetaAgreement(user)) {
+    const checked = new Set(betaAgreementAcknowledgments ?? []);
+    if (!BETA_AGREEMENT_ACK_IDS.every((id) => checked.has(id)) || !betaAgreementCapacity) {
+      return NextResponse.json(
+        { error: "Check each acknowledgment and choose the capacity in which you are signing." },
+        { status: 400 },
+      );
+    }
+    const acceptedAt = new Date();
+    if (user.betaAgreementAcceptedAt && user.betaAgreementSignature) {
+      user.betaAgreementHistory = user.betaAgreementHistory ?? [];
+      user.betaAgreementHistory.push({
+        version: user.betaAgreementVersion || "unversioned",
+        signature: user.betaAgreementSignature,
+        capacity: user.betaAgreementCapacity || "",
+        acknowledgments: user.betaAgreementAcknowledgments ?? [],
+        acceptedAt: user.betaAgreementAcceptedAt,
+      });
+    }
+    user.betaAgreementAcceptedAt = acceptedAt;
     user.betaAgreementSignature = betaAgreementSignature;
+    user.betaAgreementVersion = BETA_AGREEMENT_VERSION;
+    user.betaAgreementCapacity = betaAgreementCapacity;
+    user.betaAgreementAcknowledgments = [...BETA_AGREEMENT_ACK_IDS];
   }
   if (
     onboardingStep !== undefined &&
     stepRequiresBetaAgreement(onboardingStep) &&
-    !user.betaAgreementAcceptedAt
+    !hasCurrentBetaAgreement(user)
   ) {
     return NextResponse.json({ error: "Accept the beta agreement to continue." }, { status: 400 });
   }
   if (name !== undefined) user.name = name;
-  if (onboardingStep !== undefined) user.onboardingStep = onboardingStep;
+  if (onboardingStep !== undefined && user.onboardingStep !== "complete") {
+    user.onboardingStep = onboardingStep;
+  }
   if (walkthroughCompleted === true) {
     user.walkthroughCompletedAt = new Date();
   } else if (walkthroughCompleted === false) {

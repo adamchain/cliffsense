@@ -8,6 +8,7 @@ import { displayNameForBeneficiary } from "@/lib/beneficiaries/access";
 import { loadActiveBeneficiaryContext } from "@/lib/beneficiaries/active";
 import { connectDB } from "@/lib/db/mongodb";
 import User from "@/lib/db/models/User";
+import { betaAgreementAccepted } from "@/lib/onboarding/beta-agreement";
 
 function initials(name: string, email: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -25,6 +26,9 @@ export async function RequireAppShell({ children }: { children: React.ReactNode 
   const session = await auth();
   if (!session?.user) {
     redirect("/auth/signin");
+  }
+  if (!session.user.isAdmin && !session.user.impersonatorId && !(await betaAgreementAccepted(session.user.id))) {
+    redirect("/onboarding/agreement");
   }
   const display = session.user.name?.trim() || session.user.email || "User";
   const people = await loadActiveBeneficiaryContext(session.user.id).catch(() => null);

@@ -1,5 +1,15 @@
 import { z } from "zod";
-import { BETA_AGREEMENT_VERSION } from "@/lib/legal/beta-participant-agreement";
+import {
+  BETA_AGREEMENT_ACK_IDS,
+  BETA_AGREEMENT_CAPACITIES,
+  BETA_AGREEMENT_VERSION,
+  type BetaAgreementCapacity,
+} from "@/lib/legal/beta-participant-agreement";
+
+const capacityIds = BETA_AGREEMENT_CAPACITIES.map((item) => item.id) as [
+  BetaAgreementCapacity,
+  ...BetaAgreementCapacity[],
+];
 
 /** The December 5, 2026 Beta Participant Agreement signed with each registration. */
 export const PRIORITY_ACCESS_NOTICE_VERSION = BETA_AGREEMENT_VERSION;
@@ -97,6 +107,8 @@ const inputSchema = z.object({
   betaInterest: z.enum(["yes", "possibly", "no"]).optional().default("no"),
   screening: z.unknown().optional(),
   signature: z.string().trim().min(2).max(120),
+  capacity: z.enum(capacityIds),
+  acknowledgments: z.array(z.string()),
   marketingOptIn: z.boolean().optional().default(false),
   referral: z.string().trim().max(120).optional().default(""),
   companyWebsite: z.string().max(200).optional().default(""),
@@ -108,6 +120,8 @@ export type PriorityAccessRecord = {
   email: string;
   name: string;
   signature: string;
+  capacity: BetaAgreementCapacity;
+  acknowledgments: string[];
   zipOrCounty: string;
   programInterests: ScreeningAnswers["benefits"];
   betaInterest: BetaInterest;
@@ -147,6 +161,9 @@ export function parsePriorityAccess(input: unknown): PriorityAccessParse {
   if (value.zipOrCounty && looksLikeStreetAddress(value.zipOrCounty)) {
     return { ok: false, error: "Enter a ZIP code or county only, not a street address." };
   }
+  if (!BETA_AGREEMENT_ACK_IDS.every((id) => value.acknowledgments.includes(id))) {
+    return { ok: false, error: "Check each acknowledgment before you sign." };
+  }
 
   let screening: ScreeningAnswers | null = null;
   if (value.betaInterest === "yes") {
@@ -177,6 +194,8 @@ export function parsePriorityAccess(input: unknown): PriorityAccessParse {
       email: value.email.toLowerCase(),
       name: value.name || value.signature,
       signature: value.signature,
+      capacity: value.capacity,
+      acknowledgments: [...BETA_AGREEMENT_ACK_IDS],
       zipOrCounty: value.zipOrCounty,
       programInterests: value.programInterests,
       betaInterest: value.betaInterest,

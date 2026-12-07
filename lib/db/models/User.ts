@@ -78,6 +78,28 @@ const userSchema = new Schema(
     betaAgreementAcceptedAt: { type: Date, default: null },
     /** Name typed as the signature on the beta agreement. */
     betaAgreementSignature: { type: String, default: "", trim: true },
+    /** Agreement version the current signature accepted, for example 2026-12-05. */
+    betaAgreementVersion: { type: String, default: "", trim: true },
+    /** self or authorized_representative. */
+    betaAgreementCapacity: { type: String, default: "", trim: true },
+    /** Acknowledgment ids checked at the current acceptance. */
+    betaAgreementAcknowledgments: { type: [String], default: [] },
+    /** Prior acceptances, kept when a later version is signed. */
+    betaAgreementHistory: {
+      type: [
+        new Schema(
+          {
+            version: { type: String, required: true },
+            signature: { type: String, required: true },
+            capacity: { type: String, default: "" },
+            acknowledgments: { type: [String], default: [] },
+            acceptedAt: { type: Date, required: true },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
     /** Set when the in-app product walkthrough finishes or is skipped. Null = not done yet. */
     walkthroughCompletedAt: { type: Date, default: null },
   },

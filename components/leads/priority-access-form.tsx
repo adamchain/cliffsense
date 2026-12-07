@@ -4,6 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { BetaParticipantAgreement } from "@/components/legal/beta-participant-agreement";
 import { BENEFIT_OPTIONS } from "@/lib/leads/priority-access";
+import {
+  BETA_AGREEMENT_ACK_IDS,
+  BETA_AGREEMENT_ACKNOWLEDGMENTS,
+  BETA_AGREEMENT_CAPACITIES,
+  type BetaAgreementCapacity,
+} from "@/lib/legal/beta-participant-agreement";
 
 function toggle(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
@@ -15,6 +21,8 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<{ acknowledgment: string; reference?: string } | null>(null);
   const [readAgreement, setReadAgreement] = useState(false);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [capacity, setCapacity] = useState<BetaAgreementCapacity | "">("");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,6 +30,10 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
     const form = new FormData(event.currentTarget);
     if (!readAgreement) {
       setError("Scroll to the end of the agreement before you sign.");
+      return;
+    }
+    if (!BETA_AGREEMENT_ACK_IDS.every((id) => checked.includes(id)) || !capacity) {
+      setError("Check each acknowledgment and choose the capacity in which you are signing.");
       return;
     }
     if (String(form.get("signature") ?? "").trim().length < 2) {
@@ -40,6 +52,8 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
           programInterests: programs,
           betaInterest: "no",
           signature: form.get("signature"),
+          capacity,
+          acknowledgments: checked,
           marketingOptIn: false,
           referral,
           companyWebsite: form.get("companyWebsite"),
@@ -108,8 +122,39 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
         </div>
       </fieldset>
 
+      <fieldset disabled={!readAgreement}>
+        <legend>Acknowledge each item. None are checked for you.</legend>
+        <div className="checks">
+          {BETA_AGREEMENT_ACKNOWLEDGMENTS.map((item) => (
+            <label key={item.id}>
+              <input
+                type="checkbox"
+                checked={checked.includes(item.id)}
+                onChange={() => setChecked((current) => toggle(current, item.id))}
+              />
+              <span>{item.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label className="field">
-        <span className="lbl">Type your name to sign</span>
+        <span className="lbl">Capacity in which you are signing</span>
+        <select
+          required
+          value={capacity}
+          disabled={!readAgreement}
+          onChange={(event) => setCapacity(event.target.value as BetaAgreementCapacity)}
+        >
+          <option value="">Choose one</option>
+          {BETA_AGREEMENT_CAPACITIES.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span className="lbl">Type your full legal name to sign</span>
         <input
           name="signature"
           type="text"

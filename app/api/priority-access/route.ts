@@ -38,6 +38,8 @@ export async function POST(req: Request) {
   const fields = {
     name: data.name || existing?.name || "",
     signature: data.signature,
+    agreementCapacity: data.capacity,
+    agreementAcknowledgments: data.acknowledgments,
     email: data.email,
     zipOrCounty: data.zipOrCounty,
     programInterests: data.programInterests,
