@@ -210,7 +210,7 @@ export default function SignInPage() {
         <div className="mt-5 flex justify-center gap-5 text-[11px] text-[var(--color-cs-text-secondary)]">
           <span className="flex items-center gap-1.5">
             <IconLock size={14} className="text-[var(--color-cs-success)]" aria-hidden />
-            256-bit encryption, in transit & at rest
+            Encrypted in transit. Bank tokens and Vault secrets encrypted at rest.
           </span>
           <span className="flex items-center gap-1.5">
             <IconShieldCheck size={14} className="text-[var(--color-cs-success)]" aria-hidden />

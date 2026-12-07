@@ -26,7 +26,7 @@ export function DocHeader({
         <table className="w-full border-collapse text-left text-[13px]">
           <tbody>
             {[
-              ["Company", "Bene-Watch Inc."],
+              ["Company", "P3 Development Partners LLC, doing business as Bene-Watch"],
               ["Website", "www.bene-watch.com"],
               ["Document Status", "Counsel Review Draft 1.0"],
               ["Document Date", "June 23, 2026"],
@@ -48,7 +48,7 @@ export function DocHeader({
 
       <div className="mt-5 rounded-lg border border-[var(--color-cs-brand)] bg-[var(--color-cs-info-bg)] px-4 py-3 text-[13px] leading-relaxed text-[var(--color-cs-text-secondary)]">
         This document is a comprehensive compliance-policy draft for a Plaid-connected public-benefits
-        technology platform. It is designed for final review by Delaware corporate counsel, privacy
+        technology platform. It is designed for final review by counsel, privacy
         counsel, benefits counsel, and the company security lead before publication or operational
         reliance. The policy uses &ldquo;where applicable&rdquo; language for legal regimes that may
         depend on the company&apos;s role, customers, data flows, contracts, and states of operation.

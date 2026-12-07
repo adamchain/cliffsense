@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
 
       <Section title="1. Introduction and Scope">
         <p>
-          This Privacy Policy explains how Bene-Watch Inc. collects, uses, discloses, protects,
+          This Privacy Policy explains how P3 Development Partners LLC, doing business as Bene-Watch, collects, uses, discloses, protects,
           retains, and deletes personal information in connection with the Bene-Watch website,
           applications, software-as-a-service platform, alerts, document storage, advisor/caregiver
           features, AI-assisted guidance, and financial-data integrations.

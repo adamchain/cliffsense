@@ -72,7 +72,7 @@ export function AuthPageShell({
             ))}
           </nav>
           <p className="mt-6 text-[12px] leading-relaxed text-[var(--color-cs-text-muted)]">
-            © {new Date().getFullYear()} Bene-Watch Inc. Informational tool only. Not legal, tax, or
+            © {new Date().getFullYear()} P3 Development Partners LLC, doing business as Bene-Watch. Informational tool only. Not legal, tax, or
             benefits advice. Questions: support@bene-watch.com.
           </p>
         </div>

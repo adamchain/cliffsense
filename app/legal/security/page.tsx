@@ -31,6 +31,12 @@ export default function SecurityPage() {
           logs, vendors, employees, contractors, and advisors with system access.
         </p>
         <p>
+          The controls listed below are a counsel-review target for a high-sensitivity environment. They
+          are not a representation that every listed certification, penetration test, monitoring
+          practice, or administrative control is in operation today. Safeguards actually in operation
+          for the beta are the ones stated in Section 7 of the Beta Participant Agreement.
+        </p>
+        <p>
           The security program is designed for a high-sensitivity data environment involving banking
           data, SSNs, disability and medical documents, public-benefit records, caregiver/advisor
           access, and AI-assisted analysis. It is aligned with recognized security frameworks,

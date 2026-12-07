@@ -269,10 +269,11 @@ export default function TermsPage() {
 
       <Section title="18. Governing Law, Venue, and Consumer Rights">
         <p>
-          These Terms are governed by Delaware law, without regard to conflict-of-law rules. Subject to
-          any non-waivable consumer, privacy, arbitration, venue, or statutory rights, legal proceedings
-          arising from these Terms will be brought in state or federal courts located in Delaware. This
-          Delaware provision does not waive rights that users may have under the privacy,
+          These Terms are governed by Pennsylvania law, and by federal law where it controls, without
+          regard to conflict-of-law rules. That matches the Beta Participant Agreement. Subject to any
+          non-waivable consumer, privacy, arbitration, venue, or statutory rights, legal proceedings
+          arising from these Terms will be brought in a court of competent jurisdiction in Pennsylvania.
+          This provision does not waive rights that users may have under the privacy,
           consumer-protection, benefits, health-data, or breach-notification laws of their state of
           residence.
         </p>
