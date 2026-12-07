@@ -20,6 +20,7 @@ import { bufferFromStored, docxPlainText, isDocxFile } from "@/lib/vault/docx-pr
 import { secretStorageAvailable } from "@/lib/crypto/secret-box";
 import { SecureItemsPanel } from "@/components/vault/secure-items-panel";
 import { VaultBrowser } from "./vault-browser";
+import { PRODUCT_DISCLAIMERS } from "@/lib/legal/disclaimers";
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -170,7 +171,7 @@ export default async function VaultPage() {
         ) : null}
       </p>
       <p className="mb-4 max-w-2xl text-[12.5px] text-[var(--color-cs-text-secondary)]">
-        Keep passwords, login codes, and full Social Security or account numbers out of these files.
+        {PRODUCT_DISCLAIMERS.vault} Keep passwords, login codes, and full Social Security or account numbers out of these files.
         Max 10 MB each.
       </p>
 

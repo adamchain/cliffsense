@@ -12,6 +12,7 @@ import { BrandLogo } from "@/components/brand/brand-logo";
  * ------------------------------------------------------------------------- */
 
 const LEGAL_LINKS = [
+  { href: "/legal/disclaimer", label: "Important information" },
   { href: "/legal/privacy", label: "Privacy Policy" },
   { href: "/legal/terms", label: "Terms and Conditions" },
   { href: "/legal/security", label: "Security and Safeguards" },

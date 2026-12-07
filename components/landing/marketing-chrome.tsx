@@ -72,6 +72,7 @@ const FOOTER_GROUPS: { heading: string; links: { label: string; href: string }[]
   {
     heading: "Legal",
     links: [
+      { label: "Important information", href: "/legal/disclaimer" },
       { label: "Privacy", href: "/legal/privacy" },
       { label: "Terms", href: "/legal/terms" },
       { label: "Security", href: "/legal/security" },

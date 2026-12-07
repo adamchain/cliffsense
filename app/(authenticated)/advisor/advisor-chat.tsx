@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { IconFile, IconFolder, IconPaperclip, IconX } from "@tabler/icons-react";
 import { AskComposer } from "@/components/layout/ask-composer";
 import { CHAT_FILE_MAX_COUNT, chatFileMediaType, chatFileRejectReason } from "@/lib/advisor/chat-files";
+import { PRODUCT_DISCLAIMERS } from "@/lib/legal/disclaimers";
 
 export type ChatAttachment = {
   id: string;
@@ -384,6 +385,9 @@ export function AdvisorChat({
         if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
       }}
     >
+      <p className="mb-2 text-[12.5px] leading-snug text-[var(--color-cs-text-secondary)]">
+        {PRODUCT_DISCLAIMERS.advisor}
+      </p>
       <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-[18px] bg-[var(--color-cs-card)] px-4 py-4 text-[15px] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
         {messages.length === 0 && (
           <div>

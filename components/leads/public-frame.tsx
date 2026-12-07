@@ -67,6 +67,7 @@ export function PublicFrame({ children }: { children: ReactNode }) {
             </div>
             <div className="fcol">
               <span className="fcap">Legal</span>
+              <Link href="/legal/disclaimer">Important information</Link>
               <Link href="/legal/privacy">Privacy</Link>
               <Link href="/legal/terms">Terms</Link>
               <Link href="/legal/security">Security</Link>

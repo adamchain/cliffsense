@@ -7,6 +7,7 @@ import { getActiveBeneficiaryForUser } from "@/lib/beneficiaries/active";
 import { PROGRAMS, isMedicaidFamilyProgram, type Program } from "@/lib/programs";
 import { FORMS_CATALOG, PROGRAM_LABELS } from "@/lib/forms/catalog";
 import { FormsBrowser } from "./forms-browser";
+import { PRODUCT_DISCLAIMERS } from "@/lib/legal/disclaimers";
 
 export const metadata = { title: "Forms · Bene-Watch" };
 
@@ -57,7 +58,7 @@ export default async function DocumentsPage() {
       </div>
       <p className="mb-4 text-[13.5px] text-[var(--color-cs-text-secondary)]">
         Reporting and reapply forms for {enrolled.length > 0 ? "your enrolled programs" : "every program"}.
-        Fill in-app, then submit via the official link.{" "}
+        Fill in-app, then submit via the official link. {PRODUCT_DISCLAIMERS.forms}{" "}
         <Link href="/vault" className="text-[var(--color-cs-brand)]">
           Open Vault
         </Link>

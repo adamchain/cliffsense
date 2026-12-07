@@ -1616,6 +1616,9 @@ export function StayConnectedPage({
           <span className="cap" style={{ fontSize: "11px", color: "#8A94A6" }}>
             Legal
           </span>
+          <Link href="/legal/disclaimer" style={{ fontSize: "15px", textDecoration: "none" }}>
+            Important information
+          </Link>
           <Link href="/legal/privacy" style={{ fontSize: "15px", textDecoration: "none" }}>
             Privacy
           </Link>
