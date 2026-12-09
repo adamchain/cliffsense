@@ -24,6 +24,10 @@
 }
 .lead-intro .dek,
 .lead-card .dek { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: #3d4a63; }
+.lead-card .lead-subhead { margin: 10px 0 0; font-size: clamp(19px, 2.2vw, 24px); font-weight: 700; line-height: 1.25; color: #C26C07; }
+.lead-card .lead-benefits { margin: 10px 0 0; padding-left: 22px; font-size: 17px; line-height: 1.55; color: #3d4a63; }
+.lead-card .lead-benefits li { margin: 6px 0 0; }
+.lead-card .lead-closing { margin: 18px 0 0; font-size: 18px; font-weight: 700; line-height: 1.45; color: #0f2f5f; }
 .lead-points { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
 .lead-points li {
   margin: 0;
