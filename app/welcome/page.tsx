@@ -46,7 +46,7 @@ export default async function WelcomePage() {
               href="/priority-access"
               className="inline-flex items-center rounded-sm bg-[var(--color-cs-brand)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-cs-brand-hover)]"
             >
-              Join the Priority Access List
+              Ask to Join the Beta
             </Link>
           )}
           <Link

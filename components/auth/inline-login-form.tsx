@@ -146,7 +146,7 @@ export function InlineLoginForm() {
           <p className="text-xs font-medium text-[var(--color-cs-danger)]">
             No account exists for {email.trim()}.{" "}
             <Link href="/priority-access" className="font-semibold text-[var(--color-cs-brand)] underline">
-              Join the Priority Access List
+              Ask to Join the Beta
             </Link>
           </p>
         )}

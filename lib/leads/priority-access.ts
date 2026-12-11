@@ -1,136 +1,60 @@
 import { z } from "zod";
-import {
-  BETA_AGREEMENT_ACK_IDS,
-  BETA_AGREEMENT_CAPACITIES,
-  BETA_AGREEMENT_VERSION,
-  type BetaAgreementCapacity,
-} from "@/lib/legal/beta-participant-agreement";
 
-const capacityIds = BETA_AGREEMENT_CAPACITIES.map((item) => item.id) as [
-  BetaAgreementCapacity,
-  ...BetaAgreementCapacity[],
-];
+/**
+ * Beta interest form (December 10, 2026 process).
+ * Families send contact details and two screening answers only. No signature,
+ * agreement or benefit records are collected here. Staff select households,
+ * then send the Beta Participant Agreement by invitation.
+ */
+export const PRIORITY_ACCESS_NOTICE_VERSION = "interest-2026-12-10";
 
-/** The December 5, 2026 Beta Participant Agreement signed with each registration. */
-export const PRIORITY_ACCESS_NOTICE_VERSION = BETA_AGREEMENT_VERSION;
-
-export const BENEFIT_OPTIONS = [
-  { id: "medicaid", label: "Non-MAGI Medicaid" },
-  { id: "medicaid_expansion", label: "MAGI Medicaid Expansion" },
-  { id: "waiver", label: "Medicaid waiver" },
-  { id: "mawd", label: "MAWD" },
-  { id: "snap", label: "SNAP" },
-  { id: "ssi", label: "SSI" },
-  { id: "ssdi_dac", label: "SSDI / DAC" },
-  { id: "msp_qmb", label: "Medicare Savings Programs / QMB" },
-  { id: "other", label: "Other" },
+export const CONTACT_PREFERENCES = [
+  { id: "email", label: "Email" },
+  { id: "phone", label: "Phone" },
 ] as const;
 
-export const ROLE_OPTIONS = [
-  { id: "self", label: "I manage my own benefits" },
-  { id: "caregiver", label: "I am an authorized caregiver or representative" },
-  { id: "family_unestablished", label: "I help a family member but my authority is not yet established" },
+export const INTEREST_ROLES = [
+  { id: "beneficiary", label: "A beneficiary" },
+  { id: "caregiver", label: "A caregiver or helper" },
+  { id: "both", label: "Both" },
 ] as const;
 
-export const WORK_OPTIONS = [
-  { id: "wages", label: "Beneficiary currently receives wages" },
-  { id: "expects_change", label: "Expects new work, a raise, or an hours change" },
-  { id: "not_working", label: "Not working" },
-  { id: "unsure", label: "Not sure / prefer not to say" },
-] as const;
+export type ContactPreference = (typeof CONTACT_PREFERENCES)[number]["id"];
+export type InterestRole = (typeof INTEREST_ROLES)[number]["id"];
 
-export const EVENT_OPTIONS = [
-  { id: "renewal", label: "Renewal or recertification" },
-  { id: "notice", label: "Reporting or verification notice" },
-  { id: "financial_change", label: "Pay, hours, or other financial change" },
-  { id: "unusual_deposit", label: "Unusual bank deposit or transfer" },
-  { id: "caregiver_transition", label: "Caregiver transition" },
-  { id: "none", label: "No expected event" },
-  { id: "unsure", label: "Unsure" },
-] as const;
+const PHONE_DIGITS = /^\+?1?\d{10}$/;
 
-export const TRI_OPTIONS = [
-  { id: "yes", label: "Yes" },
-  { id: "maybe", label: "Maybe" },
-  { id: "no", label: "No" },
-] as const;
-
-const benefitIds = BENEFIT_OPTIONS.map((o) => o.id) as [
-  (typeof BENEFIT_OPTIONS)[number]["id"],
-  ...(typeof BENEFIT_OPTIONS)[number]["id"][],
-];
-const roleIds = ROLE_OPTIONS.map((o) => o.id) as [
-  (typeof ROLE_OPTIONS)[number]["id"],
-  ...(typeof ROLE_OPTIONS)[number]["id"][],
-];
-const workIds = WORK_OPTIONS.map((o) => o.id) as [
-  (typeof WORK_OPTIONS)[number]["id"],
-  ...(typeof WORK_OPTIONS)[number]["id"][],
-];
-const eventIds = EVENT_OPTIONS.map((o) => o.id) as [
-  (typeof EVENT_OPTIONS)[number]["id"],
-  ...(typeof EVENT_OPTIONS)[number]["id"][],
-];
-const triIds = TRI_OPTIONS.map((o) => o.id) as [
-  (typeof TRI_OPTIONS)[number]["id"],
-  ...(typeof TRI_OPTIONS)[number]["id"][],
-];
-
-const STREET_ADDRESS =
-  /\b(street|avenue|ave|road|drive|lane|boulevard|blvd|court|apartment|apt|suite|p\.?o\.?\s*box)\b/i;
-
-/** ZIP or county only. A street address is more than this registration should hold. */
-export function looksLikeStreetAddress(value: string): boolean {
-  const v = value.trim();
-  if (!v) return false;
-  if (/[\r\n]/.test(v)) return true;
-  return /\d/.test(v) && STREET_ADDRESS.test(v);
+/** Ten digits (US), with or without punctuation or a leading +1. */
+export function normalizePhone(value: string): string | null {
+  const digits = value.replace(/[\s().-]/g, "");
+  if (!PHONE_DIGITS.test(digits)) return null;
+  const ten = digits.replace(/^\+?1?(?=\d{10}$)/, "");
+  return `${ten.slice(0, 3)}-${ten.slice(3, 6)}-${ten.slice(6)}`;
 }
 
-const screeningSchema = z.object({
-  role: z.enum(roleIds),
-  adult: z.literal(true),
-  benefits: z.array(z.enum(benefitIds)).min(1),
-  work: z.enum(workIds),
-  events: z.array(z.enum(eventIds)).min(1),
-  financialAlertInterest: z.enum(triIds),
-  feedbackCommitment: z.enum(triIds),
-});
-
-export type ScreeningAnswers = z.infer<typeof screeningSchema>;
-
 const inputSchema = z.object({
-  email: z.string().trim().email().max(254),
-  name: z.string().trim().max(120).optional().default(""),
-  zipOrCounty: z.string().trim().max(80).optional().default(""),
-  programInterests: z.array(z.enum(benefitIds)).max(BENEFIT_OPTIONS.length).optional().default([]),
-  betaInterest: z.enum(["yes", "possibly", "no"]).optional().default("no"),
-  screening: z.unknown().optional(),
-  signature: z.string().trim().min(2).max(120),
-  capacity: z.enum(capacityIds),
-  acknowledgments: z.array(z.string()),
-  marketingOptIn: z.boolean().optional().default(false),
+  name: z.string().trim().min(2).max(120),
+  contactPreference: z.enum(["email", "phone"]),
+  email: z.string().trim().max(254).optional().default(""),
+  phone: z.string().trim().max(40).optional().default(""),
+  paResident: z.enum(["yes", "no"]),
+  interestRole: z.enum(["beneficiary", "caregiver", "both"]),
   referral: z.string().trim().max(120).optional().default(""),
   companyWebsite: z.string().max(200).optional().default(""),
 });
 
-export type BetaInterest = "yes" | "possibly" | "no";
-
 export type PriorityAccessRecord = {
-  email: string;
   name: string;
-  signature: string;
-  capacity: BetaAgreementCapacity;
-  acknowledgments: string[];
-  zipOrCounty: string;
-  programInterests: ScreeningAnswers["benefits"];
-  betaInterest: BetaInterest;
-  screening: ScreeningAnswers | null;
-  marketingOptIn: boolean;
+  email: string;
+  phone: string;
+  contactPreference: ContactPreference;
+  paResident: "yes" | "no";
+  interestRole: InterestRole;
   referral: string;
-  privacyVersion: string;
+  betaInterest: "yes";
+  betaStatus: "screening";
   subscriptionStatus: "interested";
-  betaStatus: "screening" | "info_requested" | "updates_only";
+  privacyVersion: string;
   acknowledgment: string;
 };
 
@@ -139,73 +63,55 @@ export type PriorityAccessParse =
   | { ok: true; spam: false; data: PriorityAccessRecord }
   | { ok: false; error: string };
 
-function acknowledgmentFor(interest: BetaInterest): string {
-  if (interest === "yes") {
-    return "You are on the free Bene-Watch Priority Access List, and we have received your request to be considered for beta testing. The beta has limited places and participants are selected based on current testing needs. You have not been enrolled in the beta or a paid subscription. We will contact you if an appropriate place becomes available; no payment information is required.";
-  }
-  if (interest === "possibly") {
-    return "You are on the free Bene-Watch Priority Access List. We will send more information about the limited beta. You have not been enrolled in the beta or a paid subscription, and this choice does not start a beta application. No payment information is required.";
-  }
-  return "You are on the free Bene-Watch Priority Access List for subscription updates. You have not been enrolled in the beta or a paid subscription. No payment information is required.";
-}
+export const INTEREST_ACKNOWLEDGMENT =
+  "Thank you. We received your request to be considered for the Bene-Watch Pennsylvania beta. Places are limited. If we can offer your household a place, we will contact you to review the agreement and a check-in schedule that works for you before you decide whether to join. Nothing has been signed and no account was created. Please do not send benefit records until you enroll.";
 
 export function parsePriorityAccess(input: unknown): PriorityAccessParse {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: "Check the email address, the beta choice, and type your name to sign." };
+    return {
+      ok: false,
+      error: "Enter your name, how to reach you, whether the beneficiary lives in Pennsylvania, and how you are interested.",
+    };
   }
   const value = parsed.data;
-  if (value.companyWebsite.trim()) {
-    return { ok: true, spam: true };
-  }
-  if (value.zipOrCounty && looksLikeStreetAddress(value.zipOrCounty)) {
-    return { ok: false, error: "Enter a ZIP code or county only, not a street address." };
-  }
-  if (!BETA_AGREEMENT_ACK_IDS.every((id) => value.acknowledgments.includes(id))) {
-    return { ok: false, error: "Check each acknowledgment before you sign." };
-  }
+  if (value.companyWebsite.trim()) return { ok: true, spam: true };
 
-  let screening: ScreeningAnswers | null = null;
-  if (value.betaInterest === "yes") {
-    if (!value.zipOrCounty) {
-      return { ok: false, error: "A Pennsylvania ZIP code or county is required to be considered for the beta." };
-    }
-    const screened = screeningSchema.safeParse(value.screening);
-    if (!screened.success) {
-      return {
-        ok: false,
-        error: "Answer all seven beta questions. You must be at least 18 to apply.",
-      };
-    }
-    screening = screened.data;
+  let email = "";
+  let phone = "";
+  if (value.email) {
+    const checked = z.string().email().safeParse(value.email);
+    if (!checked.success) return { ok: false, error: "Enter a valid email address." };
+    email = checked.data.toLowerCase();
   }
-
-  const betaStatus =
-    value.betaInterest === "yes"
-      ? "screening"
-      : value.betaInterest === "possibly"
-        ? "info_requested"
-        : "updates_only";
+  if (value.phone) {
+    const normalized = normalizePhone(value.phone);
+    if (!normalized) return { ok: false, error: "Enter a 10-digit phone number." };
+    phone = normalized;
+  }
+  if (value.contactPreference === "email" && !email) {
+    return { ok: false, error: "Enter your email address, or choose phone." };
+  }
+  if (value.contactPreference === "phone" && !phone) {
+    return { ok: false, error: "Enter your phone number, or choose email." };
+  }
 
   return {
     ok: true,
     spam: false,
     data: {
-      email: value.email.toLowerCase(),
-      name: value.name || value.signature,
-      signature: value.signature,
-      capacity: value.capacity,
-      acknowledgments: [...BETA_AGREEMENT_ACK_IDS],
-      zipOrCounty: value.zipOrCounty,
-      programInterests: value.programInterests,
-      betaInterest: value.betaInterest,
-      screening,
-      marketingOptIn: value.marketingOptIn,
+      name: value.name,
+      email,
+      phone,
+      contactPreference: value.contactPreference,
+      paResident: value.paResident,
+      interestRole: value.interestRole,
       referral: value.referral,
-      privacyVersion: PRIORITY_ACCESS_NOTICE_VERSION,
+      betaInterest: "yes",
+      betaStatus: "screening",
       subscriptionStatus: "interested",
-      betaStatus,
-      acknowledgment: acknowledgmentFor(value.betaInterest),
+      privacyVersion: PRIORITY_ACCESS_NOTICE_VERSION,
+      acknowledgment: INTEREST_ACKNOWLEDGMENT,
     },
   };
 }
