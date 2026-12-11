@@ -4,6 +4,7 @@ import "./lead-pages.css";
 
 const LINKS = [
   ["/how-it-works", "How It Works"],
+  ["/resources", "Definitions & Resources"],
   ["/testimonials", "Testimonials"],
   ["/pilot", "Pilot Program"],
   ["/partners", "Strategic Partners"],
