@@ -2,42 +2,29 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BetaParticipantAgreement } from "@/components/legal/beta-participant-agreement";
-import { BENEFIT_OPTIONS } from "@/lib/leads/priority-access";
-import {
-  BETA_AGREEMENT_ACK_IDS,
-  BETA_AGREEMENT_ACKNOWLEDGMENTS,
-  BETA_AGREEMENT_CAPACITIES,
-  type BetaAgreementCapacity,
-} from "@/lib/legal/beta-participant-agreement";
-
-function toggle(list: string[], id: string): string[] {
-  return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
-}
+import { CONTACT_PREFERENCES, INTEREST_ROLES } from "@/lib/leads/priority-access";
 
 export function PriorityAccessForm({ referral }: { referral: string }) {
-  const [programs, setPrograms] = useState<string[]>([]);
+  const [preference, setPreference] = useState<"email" | "phone" | "">("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<{ acknowledgment: string; reference?: string } | null>(null);
-  const [readAgreement, setReadAgreement] = useState(false);
-  const [checked, setChecked] = useState<string[]>([]);
-  const [capacity, setCapacity] = useState<BetaAgreementCapacity | "">("");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     const form = new FormData(event.currentTarget);
-    if (!readAgreement) {
-      setError("Scroll to the end of the agreement before you sign.");
+    const contact = String(form.get("contact") ?? "").trim();
+    if (String(form.get("name") ?? "").trim().length < 2) {
+      setError("Enter your name.");
       return;
     }
-    if (!BETA_AGREEMENT_ACK_IDS.every((id) => checked.includes(id)) || !capacity) {
-      setError("Check each acknowledgment and choose the capacity in which you are signing.");
+    if (!preference || !contact) {
+      setError("Choose email or phone and enter how to reach you.");
       return;
     }
-    if (String(form.get("signature") ?? "").trim().length < 2) {
-      setError("Type your name to sign the beta agreement.");
+    if (!form.get("paResident") || !form.get("interestRole")) {
+      setError("Answer both questions.");
       return;
     }
     setPending(true);
@@ -46,15 +33,12 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: form.get("email"),
           name: form.get("name"),
-          zipOrCounty: form.get("zipOrCounty"),
-          programInterests: programs,
-          betaInterest: "no",
-          signature: form.get("signature"),
-          capacity,
-          acknowledgments: checked,
-          marketingOptIn: false,
+          contactPreference: preference,
+          email: preference === "email" ? contact : "",
+          phone: preference === "phone" ? contact : "",
+          paResident: form.get("paResident"),
+          interestRole: form.get("interestRole"),
           referral,
           companyWebsite: form.get("companyWebsite"),
         }),
@@ -65,12 +49,12 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
         reference?: string;
       };
       if (!res.ok || !body.acknowledgment) {
-        setError(body.error || "We could not save your registration. Nothing was added to the list.");
+        setError(body.error || "We could not save your request. Please try again.");
         return;
       }
       setDone({ acknowledgment: body.acknowledgment, reference: body.reference });
     } catch {
-      setError("We could not save your registration. Check your connection and try again.");
+      setError("We could not save your request. Check your connection and try again.");
     } finally {
       setPending(false);
     }
@@ -80,9 +64,9 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
     return (
       <div className="lead-success" role="status">
         <p className="cap" style={{ margin: 0, color: "#3B7A1E" }}>
-          Priority Access List
+          Beta interest form
         </p>
-        <h2>You are registered.</h2>
+        <h2>We received your request.</h2>
         <p className="dek">{done.acknowledgment}</p>
         {done.reference ? <p className="lead-note">Reference {done.reference}</p> : null}
       </div>
@@ -91,30 +75,33 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
 
   return (
     <form className="lead-form" onSubmit={onSubmit} noValidate>
-      <BetaParticipantAgreement onReachedEnd={setReadAgreement} />
-      <div className="field-row">
-        <label className="field">
-          <span className="lbl">Email</span>
-          <input name="email" type="email" autoComplete="email" required maxLength={254} />
-        </label>
-        <label className="field">
-          <span className="lbl">Name <span className="hint">optional</span></span>
-          <input name="name" type="text" autoComplete="name" maxLength={120} />
-        </label>
-      </div>
+      <p className="dek" style={{ marginTop: 0 }}>
+        I’d like Bene-Watch to consider my household for its Pennsylvania beta. The pilot lasts about 90 days. If
+        selected, I’ll be asked to check in during the first week and about every two weeks afterward, and to share
+        relevant benefit notices and updates through a secure channel. Around days 30 and 90, I’ll also be asked what
+        worked and what was difficult.
+      </p>
+      <p className="dek">
+        If Bene-Watch offers me a place, I’ll review the agreement and a schedule that works for my household before
+        deciding whether to join.
+      </p>
+
       <label className="field">
-        <span className="lbl">Pennsylvania ZIP code or county <span className="hint">optional</span></span>
-        <input name="zipOrCounty" type="text" autoComplete="postal-code" maxLength={80} placeholder="ZIP or county only" />
+        <span className="lbl">Your name</span>
+        <input name="name" type="text" autoComplete="name" required minLength={2} maxLength={120} />
       </label>
+
       <fieldset>
-        <legend>Benefit programs you want subscription news about <span className="hint">optional</span></legend>
+        <legend>Preferred way to reach you</legend>
         <div className="checks">
-          {BENEFIT_OPTIONS.map((option) => (
+          {CONTACT_PREFERENCES.map((option) => (
             <label key={option.id}>
               <input
-                type="checkbox"
-                checked={programs.includes(option.id)}
-                onChange={() => setPrograms((current) => toggle(current, option.id))}
+                type="radio"
+                name="contactPreference"
+                value={option.id}
+                checked={preference === option.id}
+                onChange={() => setPreference(option.id)}
               />
               <span>{option.label}</span>
             </label>
@@ -122,50 +109,51 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
         </div>
       </fieldset>
 
-      <fieldset disabled={!readAgreement}>
-        <legend>Acknowledge each item. None are checked for you.</legend>
+      <label className="field">
+        <span className="lbl">{preference === "phone" ? "Phone number" : preference === "email" ? "Email address" : "Email address or phone number"}</span>
+        <input
+          key={preference}
+          name="contact"
+          type={preference === "phone" ? "tel" : "email"}
+          autoComplete={preference === "phone" ? "tel" : "email"}
+          required
+          maxLength={254}
+          disabled={!preference}
+          placeholder={preference ? "" : "Choose email or phone first"}
+        />
+      </label>
+
+      <fieldset>
+        <legend>Does the person whose benefits would be included live in Pennsylvania?</legend>
         <div className="checks">
-          {BETA_AGREEMENT_ACKNOWLEDGMENTS.map((item) => (
-            <label key={item.id}>
-              <input
-                type="checkbox"
-                checked={checked.includes(item.id)}
-                onChange={() => setChecked((current) => toggle(current, item.id))}
-              />
-              <span>{item.label}</span>
+          <label>
+            <input type="radio" name="paResident" value="yes" required />
+            <span>Yes</span>
+          </label>
+          <label>
+            <input type="radio" name="paResident" value="no" />
+            <span>No</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>I’m interested as</legend>
+        <div className="checks">
+          {INTEREST_ROLES.map((option) => (
+            <label key={option.id}>
+              <input type="radio" name="interestRole" value={option.id} required />
+              <span>{option.label}</span>
             </label>
           ))}
         </div>
       </fieldset>
-      <label className="field">
-        <span className="lbl">Capacity in which you are signing</span>
-        <select
-          required
-          value={capacity}
-          disabled={!readAgreement}
-          onChange={(event) => setCapacity(event.target.value as BetaAgreementCapacity)}
-        >
-          <option value="">Choose one</option>
-          {BETA_AGREEMENT_CAPACITIES.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span className="lbl">Type your full legal name to sign</span>
-        <input
-          name="signature"
-          type="text"
-          autoComplete="name"
-          required
-          minLength={2}
-          maxLength={120}
-          placeholder={readAgreement ? "Your full name" : "Scroll to the end of the agreement first"}
-          disabled={!readAgreement}
-        />
-      </label>
+
+      <p className="lead-note">
+        Please provide only the information above. Save benefit notices, medical or financial records, and documents
+        about caregiver authority for enrollment.
+      </p>
+
       <div className="hp" aria-hidden="true">
         <label>
           Website
@@ -178,8 +166,8 @@ export function PriorityAccessForm({ referral }: { referral: string }) {
         </p>
       ) : null}
       <div className="lead-actions">
-        <button className="btn btn-g" type="submit" disabled={pending || !readAgreement}>
-          {pending ? "Saving…" : "Join the Priority Access List"}
+        <button className="btn btn-g" type="submit" disabled={pending}>
+          {pending ? "Sending…" : "Ask to be considered"}
         </button>
         <Link className="btn btn-l" href="/mco-inquiry">
           MCO & Institutional Pilot Inquiry

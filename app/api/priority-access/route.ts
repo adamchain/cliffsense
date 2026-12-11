@@ -2,16 +2,19 @@ import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongodb";
 import Waitlist from "@/lib/db/models/Waitlist";
-import { appUrl, sendEmail } from "@/lib/email/mailer";
+import { sendEmail } from "@/lib/email/mailer";
 import { renderEmail } from "@/lib/email/template";
-import {
-  betaStatusAfterResubmit,
-  parsePriorityAccess,
-  PRIORITY_ACCESS_NOTICE_VERSION,
-} from "@/lib/leads/priority-access";
+import { betaStatusAfterResubmit, parsePriorityAccess } from "@/lib/leads/priority-access";
 import { notifyLead } from "@/lib/leads/notify";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
 
+const ROLE_LABEL: Record<string, string> = {
+  beneficiary: "beneficiary",
+  caregiver: "caregiver or helper",
+  both: "beneficiary and caregiver",
+};
+
+/** Beta interest form. Saves contact and screening answers only; no agreement, account or records. */
 export async function POST(req: Request) {
   const limited = enforceRateLimit(req, "priority-access", 8, 15 * 60 * 1000);
   if (limited) return limited;
@@ -23,95 +26,70 @@ export async function POST(req: Request) {
   if (parsed.spam) {
     return NextResponse.json({
       ok: true,
-      acknowledgment: "Thanks. If this was a real registration, check the form and submit it again.",
+      acknowledgment: "Thanks. If this was a real request, check the form and submit it again.",
     });
   }
 
   const data = parsed.data;
   await connectDB();
-  const existing = await Waitlist.findOne({ email: data.email }).sort({ createdAt: -1 });
+  const match = data.email ? { email: data.email } : { phone: data.phone };
+  const existing = await Waitlist.findOne(match).sort({ createdAt: -1 });
   const betaStatus = betaStatusAfterResubmit(existing?.betaStatus, data.betaStatus);
-  const locked = betaStatus !== data.betaStatus;
   const reference = existing?.reference || `PA-${randomBytes(4).toString("hex").toUpperCase()}`;
   const unsubscribeToken = existing?.unsubscribeToken || randomBytes(24).toString("hex");
 
   const fields = {
-    name: data.name || existing?.name || "",
-    signature: data.signature,
-    agreementCapacity: data.capacity,
-    agreementAcknowledgments: data.acknowledgments,
-    email: data.email,
-    zipOrCounty: data.zipOrCounty,
-    programInterests: data.programInterests,
+    name: data.name,
+    email: data.email || existing?.email || "",
+    phone: data.phone || existing?.phone || "",
+    contactPreference: data.contactPreference,
+    paResident: data.paResident,
+    interestRole: data.interestRole,
     betaInterest: data.betaInterest,
     betaStatus,
-    subscriptionStatus:
-      existing?.subscriptionStatus && existing.subscriptionStatus !== "interested"
-        ? existing.subscriptionStatus
-        : "interested",
-    marketingOptIn: data.marketingOptIn,
-    privacyVersion: PRIORITY_ACCESS_NOTICE_VERSION,
+    subscriptionStatus: existing?.subscriptionStatus || data.subscriptionStatus,
+    privacyVersion: data.privacyVersion,
     privacyAcceptedAt: new Date(),
-    referral: data.referral,
+    referral: data.referral || existing?.referral || "",
     reference,
     unsubscribeToken,
   };
 
-  const saved = !existing
-    ? await Waitlist.create({
-        ...fields,
-        ...(data.screening ? { screening: data.screening } : {}),
-      })
-    : await Waitlist.findByIdAndUpdate(
-        existing._id,
-        locked || data.screening
-          ? { $set: { ...fields, ...(data.screening && !locked ? { screening: data.screening } : {}) } }
-          : { $set: fields, $unset: { screening: 1 } },
-        { new: true },
-      );
-
+  const saved = existing
+    ? await Waitlist.findByIdAndUpdate(existing._id, { $set: fields }, { new: true })
+    : await Waitlist.create(fields);
   if (!saved) {
-    return NextResponse.json({ error: "We could not save your registration. Nothing was added to the list." }, { status: 500 });
+    return NextResponse.json({ error: "We could not save your request. Please try again." }, { status: 500 });
   }
 
+  const locked = betaStatus !== data.betaStatus;
   const acknowledgment = locked
-    ? "You are already on the free Bene-Watch Priority Access List. We kept your existing beta status and updated your contact details. This form does not enroll you in the beta or a paid subscription."
+    ? "We already have your request and updated your contact details. Your place in the selection process has not changed."
     : data.acknowledgment;
 
-  const unsubscribeUrl = `${appUrl()}/priority-access/unsubscribe?token=${unsubscribeToken}`;
-  const { html, text } = renderEmail({
-    heading: "Priority Access List",
-    preheader: "Your Bene-Watch Priority Access registration",
-    tone: "info",
-    paragraphs: [
-      data.name ? `Hello ${data.name},` : "Hello,",
-      acknowledgment,
-      `Reference: ${reference}`,
-      "Joining is free. No account, paid subscription, or charge was created.",
-      data.marketingOptIn
-        ? `To stop optional marketing, open ${unsubscribeUrl}. Messages about subscription availability are separate.`
-        : "We will use this address for Priority Access messages about subscription availability. Optional marketing was not selected.",
-      "To ask for deletion, email frank@bene-watch.com. Do not send benefit records, case numbers, or bank details.",
-    ],
-  });
-  sendEmail({
-    to: data.email,
-    subject: "Bene-Watch Priority Access List",
-    html,
-    text,
-  }).catch(() => {});
+  if (data.email) {
+    const { html, text } = renderEmail({
+      heading: "Bene-Watch beta interest",
+      preheader: "We received your request to be considered for the Pennsylvania beta",
+      tone: "info",
+      paragraphs: [
+        `Hello ${data.name},`,
+        acknowledgment,
+        "The pilot lasts about 90 days. If selected, you’ll be asked to check in during the first week and about every two weeks afterward, and to share relevant benefit notices and updates through a secure channel. Around days 30 and 90, we’ll also ask what worked and what was difficult.",
+        `Reference: ${reference}`,
+        "To withdraw your request, email frank@bene-watch.com. Do not send benefit records, case numbers, or bank details by email.",
+      ],
+    });
+    sendEmail({ to: data.email, subject: "Bene-Watch beta interest received", html, text }).catch(() => {});
+  }
 
-  const screening = data.screening;
-  notifyLead(`Priority Access registration — ${reference}`, [
-    `${data.name || "(no name)"} <${data.email}>`,
-    `Signed the beta agreement as: ${data.signature}`,
-    `Beta interest: ${data.betaInterest}. Status stored: ${betaStatus}.`,
-    data.zipOrCounty ? `ZIP or county: ${data.zipOrCounty}` : "No ZIP or county.",
-    data.programInterests.length ? `List interests: ${data.programInterests.join(", ")}` : "No list interests.",
-    screening
-      ? `Screening: role ${screening.role}; benefits ${screening.benefits.join(", ")}; work ${screening.work}; events ${screening.events.join(", ")}; bank-test interest ${screening.financialAlertInterest}; check-in ${screening.feedbackCommitment}.`
-      : "No screening answers stored.",
-    "This is not beta acceptance and not a paid subscription.",
+  notifyLead(`Beta interest form — ${reference}`, [
+    `${data.name}`,
+    `Prefers ${data.contactPreference}. Email: ${data.email || "—"}. Phone: ${data.phone || "—"}.`,
+    `Beneficiary lives in Pennsylvania: ${data.paResident}.`,
+    `Interested as: ${ROLE_LABEL[data.interestRole] ?? data.interestRole}.`,
+    `Status stored: ${betaStatus}.`,
+    "Select or decline in Admin → Priority Access. Send the agreement only after selection.",
   ]).catch(() => {});
 
   return NextResponse.json({ ok: true, acknowledgment, reference }, { status: existing ? 200 : 201 });

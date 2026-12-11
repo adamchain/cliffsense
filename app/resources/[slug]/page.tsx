@@ -61,7 +61,7 @@ export default async function ResourcePageView({ params }: { params: Promise<{ s
                   See how Bene-Watch can help
                 </Link>
                 <Link className="btn btn-o" href="/priority-access">
-                  Join the Priority Access List
+                  Ask to Join the Beta
                 </Link>
                 <Link className="btn btn-l" href="/resources">
                   Return to Definitions and Resources
@@ -69,7 +69,7 @@ export default async function ResourcePageView({ params }: { params: Promise<{ s
               </div>
               <p className="res-note">
                 Educational information only. Confirm current rules with the responsible agency or qualified
-                professional. Joining the Priority Access List does not enroll you in the beta or start a paid subscription.
+                professional. Asking to join does not enroll you in the beta or start a paid subscription.
               </p>
             </article>
           </div>

@@ -5,7 +5,7 @@ import "./stay-connected.css";
 export function StayConnectedPage({
   signInHref = "/auth/signin",
   startHref = "/priority-access",
-  startLabel = "Join the Priority Access List",
+  startLabel = "Ask to Join the Beta",
 }: {
   signInHref?: string | null;
   signInLabel?: string;
