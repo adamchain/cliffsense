@@ -5,10 +5,21 @@ import {
   BETA_AGREEMENT_SECTIONS,
   BETA_AGREEMENT_UNDERSTANDINGS,
   BETA_AGREEMENT_VERSION,
+  PILOT_PLAN_CLOSING,
+  PILOT_PLAN_FIELDS,
+  PILOT_PLAN_INTRO,
+  type PilotPlan,
 } from "@/lib/legal/beta-participant-agreement";
 import "./beta-participant-agreement.css";
 
-export function BetaParticipantAgreement({ onReachedEnd }: { onReachedEnd: (reached: boolean) => void }) {
+export function BetaParticipantAgreement({
+  onReachedEnd,
+  plan,
+}: {
+  onReachedEnd: (reached: boolean) => void;
+  /** The family's completed Section 12. Without it, each item reads "complete at enrollment". */
+  plan?: PilotPlan;
+}) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const onReachedEndRef = useRef(onReachedEnd);
@@ -53,10 +64,13 @@ export function BetaParticipantAgreement({ onReachedEnd }: { onReachedEnd: (reac
         tabIndex={0}
         aria-label="Beta Participant Agreement and Privacy Notice"
       >
-        <p className="beta-contract-kicker">Revised December 5, 2026</p>
+        <p className="beta-contract-kicker">Revised December 10, 2026</p>
         <h2>Beta Participant Agreement and Privacy Notice</h2>
         <p className="beta-contract-short">
           Short version: This is a test (“beta”) of a new tool. It can be wrong. It does not replace official notices or professional advice. You stay in charge of your benefits. We use safeguards to protect your information and will never sell it. You can leave any time.
+        </p>
+        <p>
+          We’re offering your household a place in the Bene-Watch beta. Your interest form asked us to consider you. To accept this invitation, review your pilot plan in Section 12 with us, ask any questions, and sign this agreement. Once you enroll, we’ll send your first appointment details and instructions for sharing records securely.
         </p>
         <p>
           This agreement is between P3 Development Partners LLC, doing business as Bene-Watch (“Bene-Watch,” “we,” “us,” or “our”), and the person signing below, either for themselves or for an identified beneficiary within the signer’s legal authority (“you”). It covers voluntary participation in the Bene-Watch beta. Please ask us to explain anything, or have someone you trust read it with you.
@@ -77,6 +91,18 @@ export function BetaParticipantAgreement({ onReachedEnd }: { onReachedEnd: (reac
             )}
           </section>
         ))}
+        <section>
+          <h3>12. Your pilot plan</h3>
+          <p>{PILOT_PLAN_INTRO}</p>
+          <ul>
+            {PILOT_PLAN_FIELDS.map((field) => (
+              <li key={field.id}>
+                {field.label}: <strong>{plan?.[field.id]?.trim() || "[complete at enrollment]"}</strong>
+              </li>
+            ))}
+          </ul>
+          <p>{PILOT_PLAN_CLOSING}</p>
+        </section>
         <section>
           <h3>What I understand by signing</h3>
           <ul>

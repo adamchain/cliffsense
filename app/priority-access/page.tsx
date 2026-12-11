@@ -3,9 +3,9 @@ import { PriorityAccessForm } from "@/components/leads/priority-access-form";
 import { PublicFrame } from "@/components/leads/public-frame";
 
 export const metadata: Metadata = {
-  title: "Beta agreement — Bene-Watch",
+  title: "Beta interest form — Bene-Watch",
   description:
-    "Read the Bene-Watch beta agreement and type your name to join the free Priority Access List.",
+    "Ask to be considered for the Bene-Watch Pennsylvania beta. One page, no signature, no benefit records.",
 };
 
 export default async function PriorityAccessPage({
@@ -23,11 +23,11 @@ export default async function PriorityAccessPage({
           <div className="wrap">
             <div className="lead-intro">
               <p className="cap" style={{ margin: 0, color: "#C26C07" }}>
-                Revised December 5, 2026
+                Pennsylvania beta · 90-day pilot
               </p>
-              <h1>Beta Participant Agreement and Privacy Notice</h1>
+              <h1>Bene-Watch beta interest form</h1>
               <p className="dek">
-                This is the beta contract. Read it, then type your name to sign. Signing adds you to the free Priority Access List and does not create an account.
+                One short page. No signature and no benefit records. If we can offer your household a place, we’ll review the agreement and a check-in schedule with you before you decide.
               </p>
             </div>
             <article className="lead-card">

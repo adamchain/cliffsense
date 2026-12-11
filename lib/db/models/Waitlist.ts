@@ -16,7 +16,12 @@ const screeningSchema = new Schema(
 const waitlistSchema = new Schema(
   {
     name: { type: String, default: "", trim: true },
-    email: { type: String, required: true, lowercase: true, trim: true },
+    email: { type: String, default: "", lowercase: true, trim: true },
+    phone: { type: String, default: "", trim: true },
+    /** Interest form (December 10 process): how to reach them, PA residency, and who is applying. */
+    contactPreference: { type: String, default: "" },
+    paResident: { type: String, default: "" },
+    interestRole: { type: String, default: "" },
     notes: { type: String, default: "", trim: true },
     zipOrCounty: { type: String, default: "", trim: true },
     programInterests: { type: [String], default: [] },
@@ -32,6 +37,23 @@ const waitlistSchema = new Schema(
     privacyVersion: { type: String, default: "" },
     privacyAcceptedAt: { type: Date },
     referral: { type: String, default: "" },
+    /** Sent only after staff select the household. The family signs the agreement from this link. */
+    betaInvite: {
+      type: new Schema(
+        {
+          token: { type: String, required: true },
+          plan: { type: Schema.Types.Mixed, default: {} },
+          invitedAt: { type: Date, required: true },
+          expiresAt: { type: Date, required: true },
+          usedAt: { type: Date, default: null },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
+    agreementVersion: { type: String, default: "" },
+    agreementSignedAt: { type: Date, default: null },
+    beneficiaryName: { type: String, default: "", trim: true },
     reference: { type: String, default: "" },
     unsubscribeToken: { type: String, default: "" },
   },
@@ -40,6 +62,7 @@ const waitlistSchema = new Schema(
 
 waitlistSchema.index({ email: 1 });
 waitlistSchema.index({ unsubscribeToken: 1 }, { sparse: true });
+waitlistSchema.index({ "betaInvite.token": 1 }, { sparse: true });
 
 type WaitlistDoc = InferSchemaType<typeof waitlistSchema>;
 const Waitlist: Model<WaitlistDoc> =

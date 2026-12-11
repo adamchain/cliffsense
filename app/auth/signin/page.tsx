@@ -171,7 +171,7 @@ export default function SignInPage() {
               <p className="text-[13px] font-medium text-[var(--color-cs-danger)]">
                 No account exists for {email.trim()}.{" "}
                 <Link href="/priority-access" className="font-semibold text-[var(--color-cs-brand)] underline">
-                  Join the Priority Access List
+                  Ask to Join the Beta
                 </Link>
               </p>
             )}
@@ -221,7 +221,7 @@ export default function SignInPage() {
         <p className="mt-6 text-center text-sm text-[var(--color-cs-text-secondary)]">
           Don&apos;t have an account?{" "}
           <Link href="/priority-access" className="font-semibold text-[var(--color-cs-brand)] hover:underline">
-            Join the Priority Access List
+            Ask to Join the Beta
           </Link>
         </p>
       </AuthPageShell>

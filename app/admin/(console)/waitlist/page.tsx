@@ -1,7 +1,9 @@
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongodb";
 import Waitlist from "@/lib/db/models/Waitlist";
-import { deleteHouseholdLead, setHouseholdBetaStatus } from "./actions";
+import { appUrl } from "@/lib/email/mailer";
+import { PILOT_PLAN_FIELDS, type PilotPlan } from "@/lib/legal/beta-participant-agreement";
+import { deleteHouseholdLead, sendBetaInvitation, setHouseholdBetaStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -49,9 +51,10 @@ export default async function AdminWaitlistPage() {
     <>
       <h1 className="mb-1 text-xl font-medium text-[var(--color-cs-text)]">Priority Access</h1>
       <p className="mb-4 text-[13px] text-[var(--color-cs-text-secondary)]">
-        {entries.length} {entries.length === 1 ? "household" : "households"}. A beta application is
-        not acceptance. Do not collect benefit records from this list. Changing status here does not
-        email the household or turn on billing.
+        {entries.length} {entries.length === 1 ? "household" : "households"}. Families send the
+        interest form first. Select a household, complete Section 12 (the pilot plan) with them, then send
+        the invitation; they sign the agreement once from that link. Do not collect benefit records from
+        this list. Changing status alone does not email the household or turn on billing.
       </p>
       {entries.length === 0 ? (
         <p className="text-[13px] text-[var(--color-cs-text-muted)]">No registrations yet.</p>
@@ -74,9 +77,32 @@ export default async function AdminWaitlistPage() {
                     {entry.signature ? (
                       <div className="text-[var(--color-cs-text-muted)]">Signed: {entry.signature}</div>
                     ) : null}
-                    <a href={`mailto:${entry.email}`} className="text-[var(--color-cs-brand)] hover:underline">
-                      {entry.email}
-                    </a>
+                    {entry.email ? (
+                      <a href={`mailto:${entry.email}`} className="block text-[var(--color-cs-brand)] hover:underline">
+                        {entry.email}
+                      </a>
+                    ) : null}
+                    {entry.phone ? (
+                      <a href={`tel:${entry.phone}`} className="block text-[var(--color-cs-brand)] hover:underline">
+                        {entry.phone}
+                      </a>
+                    ) : null}
+                    {entry.contactPreference ? (
+                      <div className="text-[var(--color-cs-text-muted)]">Prefers {entry.contactPreference}</div>
+                    ) : null}
+                    {entry.interestRole || entry.paResident ? (
+                      <div className="mt-1 text-[var(--color-cs-text-secondary)]">
+                        {entry.interestRole ? `Interested as ${entry.interestRole}` : ""}
+                        {entry.paResident ? ` · Lives in PA: ${entry.paResident}` : ""}
+                      </div>
+                    ) : null}
+                    {entry.agreementSignedAt ? (
+                      <div className="mt-1 font-medium text-[#3B7A1E]">
+                        Agreement signed {new Date(entry.agreementSignedAt as Date).toLocaleDateString("en-US")} (version{" "}
+                        {entry.agreementVersion})
+                        {entry.beneficiaryName ? ` for ${entry.beneficiaryName}` : ""}
+                      </div>
+                    ) : null}
                     <div className="mt-1 text-[var(--color-cs-text-muted)]">
                       {entry.reference || "—"}
                       {entry.zipOrCounty ? ` · ${entry.zipOrCounty}` : ""}
@@ -121,6 +147,13 @@ export default async function AdminWaitlistPage() {
                         Delete registration
                       </button>
                     </form>
+                    {entry.agreementSignedAt ? null : (
+                      <InvitationForm
+                        id={String(entry._id)}
+                        hasEmail={Boolean(entry.email)}
+                        invite={entry.betaInvite as InviteView | undefined}
+                      />
+                    )}
                   </td>
                   <td className="max-w-[360px] px-4 py-3 text-[var(--color-cs-text-secondary)]">
                     {screeningSummary(entry.screening as Screening | undefined)}
@@ -141,3 +174,51 @@ export default async function AdminWaitlistPage() {
     </>
   );
 }
+
+type InviteView = { token: string; plan?: PilotPlan; invitedAt?: Date; expiresAt: Date; usedAt?: Date | null };
+
+function InvitationForm({ id, hasEmail, invite }: { id: string; hasEmail: boolean; invite?: InviteView }) {
+  const open = invite && !invite.usedAt && new Date(invite.expiresAt).getTime() > Date.now();
+  const link = open ? `${appUrl()}/beta-invite/${invite.token}` : "";
+  return (
+    <details className="mt-3 rounded border border-[var(--color-cs-border)] p-2">
+      <summary className="cursor-pointer text-[var(--color-cs-brand)]">
+        {open ? "Invitation sent · edit plan" : "Select and invite"}
+      </summary>
+      {open ? (
+        <div className="mt-2 break-all text-[var(--color-cs-text-secondary)]">
+          Signing link (expires {new Date(invite.expiresAt).toLocaleDateString("en-US")}):{" "}
+          <a href={link} className="text-[var(--color-cs-brand)] hover:underline">
+            {link}
+          </a>
+        </div>
+      ) : null}
+      <form action={sendBetaInvitation} className="mt-2 flex min-w-[280px] flex-col gap-2">
+        <input type="hidden" name="id" value={id} />
+        <p className="text-[var(--color-cs-text-muted)]">
+          Section 12 — complete with the family. Blank items show as “complete at enrollment”.
+        </p>
+        {PILOT_PLAN_FIELDS.map((field) => (
+          <label key={field.id} className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold text-[var(--color-cs-text-secondary)]">{field.label}</span>
+            <textarea
+              name={`plan_${field.id}`}
+              rows={2}
+              maxLength={1000}
+              defaultValue={invite?.plan?.[field.id] ?? ""}
+              className="rounded border border-[var(--color-cs-border)] px-2 py-1"
+            />
+          </label>
+        ))}
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="sendEmail" defaultChecked={hasEmail} disabled={!hasEmail} />
+          <span>{hasEmail ? "Email the signing link to the family" : "No email on file — copy the link and send it"}</span>
+        </label>
+        <button type="submit" className="text-left font-medium text-[var(--color-cs-brand)] hover:underline">
+          {open ? "Save plan and resend" : "Save plan and send invitation"}
+        </button>
+      </form>
+    </details>
+  );
+}
+
