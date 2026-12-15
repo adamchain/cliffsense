@@ -5,12 +5,28 @@ import "./lead-pages.css";
 const LINKS = [
   ["/how-it-works", "How It Works"],
   ["/resources", "Definitions & Resources"],
-  ["/testimonials", "Testimonials"],
   ["/pilot", "Pilot Program"],
   ["/partners", "Strategic Partners"],
-  ["/press", "Press & Events"],
-  ["/contact", "Contact"],
 ] as const;
+
+const ABOUT_LINKS = [
+  ["/testimonials", "Testimonials"],
+  ["/press", "Press & Events"],
+] as const;
+
+const END_LINKS = [["/contact", "Contact"]] as const;
+
+function NavLinks({ links }: { links: ReadonlyArray<readonly [string, string]> }) {
+  return (
+    <>
+      {links.map(([href, label]) => (
+        <Link key={href} href={href}>
+          {label}
+        </Link>
+      ))}
+    </>
+  );
+}
 
 export function PublicFrame({ children }: { children: ReactNode }) {
   return (
@@ -20,11 +36,19 @@ export function PublicFrame({ children }: { children: ReactNode }) {
           <img src="/site/img/logo.png" alt="Bene-Watch" />
         </Link>
         <nav className="bwlinks" aria-label="Main">
-          {LINKS.map(([href, label]) => (
-            <Link key={href} href={href}>
-              {label}
-            </Link>
-          ))}
+          <NavLinks links={LINKS} />
+          <div className="bwdrop">
+            <button type="button" className="bwdrop-btn" aria-haspopup="true">
+              About
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div className="bwdrop-menu">
+              <NavLinks links={ABOUT_LINKS} />
+            </div>
+          </div>
+          <NavLinks links={END_LINKS} />
         </nav>
         <div className="bwright">
           <Link className="bwsign" href="/auth/signin">
@@ -37,11 +61,12 @@ export function PublicFrame({ children }: { children: ReactNode }) {
               </svg>
             </summary>
             <nav className="panel" aria-label="Main">
-              {LINKS.map(([href, label]) => (
-                <Link key={href} href={href}>
-                  {label}
-                </Link>
-              ))}
+              <NavLinks links={LINKS} />
+              <span className="pcap">About</span>
+              <div className="psub">
+                <NavLinks links={ABOUT_LINKS} />
+              </div>
+              <NavLinks links={END_LINKS} />
             </nav>
           </details>
         </div>

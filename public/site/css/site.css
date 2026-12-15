@@ -8,6 +8,7 @@
 .bwlinks a{white-space:nowrap;font-size:15px;font-weight:600;color:#0F2F5F;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
 .bwlinks a:hover{color:#1A7CF0}
 .bwlinks a[aria-current="page"]{color:#1A7CF0;border-bottom-color:#1A7CF0}
+.bwdrop{position:relative;display:flex;align-items:center}.bwdrop-btn{display:inline-flex;align-items:center;gap:5px;background:none;border:0;cursor:pointer;font:inherit;white-space:nowrap;font-size:15px;font-weight:600;color:#0F2F5F;padding:6px 0;border-bottom:2px solid transparent}.bwdrop-btn svg{transition:transform .15s}.bwdrop:hover .bwdrop-btn,.bwdrop:focus-within .bwdrop-btn{color:#1A7CF0}.bwdrop:hover .bwdrop-btn svg,.bwdrop:focus-within .bwdrop-btn svg{transform:rotate(180deg)}.bwdrop.is-current .bwdrop-btn{color:#1A7CF0;border-bottom-color:#1A7CF0}.bwdrop-menu{display:none;position:absolute;top:100%;left:-14px;padding-top:14px;z-index:40}.bwdrop-menu::before{content:"";position:absolute;inset:14px 0 0;background:#FFFFFF;border-radius:16px;box-shadow:0 20px 50px -14px rgba(0,0,0,.35);z-index:-1}.bwdrop:hover .bwdrop-menu,.bwdrop:focus-within .bwdrop-menu{display:flex;flex-direction:column;min-width:200px;padding:22px 8px 8px}.bwlinks .bwdrop-menu a{padding:10px 14px;border-radius:10px;border-bottom:0}.bwlinks .bwdrop-menu a:hover,.bwlinks .bwdrop-menu a[aria-current="page"]{background:#EEF4FF;color:#1A7CF0}
 .bwsign{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:#111B2E;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none}
 .bwsign:hover{background:#0F2F5F;color:#FFFFFF}
 .bwright{display:flex;align-items:center;gap:10px}
@@ -17,6 +18,7 @@
 .bwmenu .panel{position:absolute;right:0;top:56px;min-width:240px;background:#FFFFFF;border-radius:18px;box-shadow:0 20px 50px -14px rgba(0,0,0,.45);padding:10px;display:flex;flex-direction:column}
 .bwmenu .panel a{padding:12px 14px;border-radius:12px;font-weight:600;color:#0F2F5F;text-decoration:none;font-size:16px}
 .bwmenu .panel a:hover,.bwmenu .panel a[aria-current="page"]{background:#EEF4FF;color:#1A7CF0}
+.bwmenu .panel .pcap{padding:12px 14px 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A94A8}.bwmenu .panel .psub{display:flex;flex-direction:column;padding-left:10px}
 @media (max-width:1180px){.bwlinks{display:none}.bwmenu{display:block}}
 @media (max-width:720px){.bwnav{top:14px;left:14px;right:14px;height:62px;padding:0 10px 0 18px}.bwnav .bwlogo img{height:28px}.bwsign{min-height:42px;padding:0 16px;font-size:14px}}
 .bwfoot{background:#FFFFFF;padding-top:72px;padding-bottom:44px;border-top:1px solid rgba(17,27,46,.08);font-family:var(--font-jakarta),system-ui,sans-serif;color:#111B2E}
