@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/auth/public-path";
 import { onboardingPathForStep } from "@/lib/onboarding/steps";
 import { isBeneWatchAdminEmail } from "@/lib/admin/staff-email";
+import { retiredHostRedirect } from "@/lib/seo/site";
 import {
   ADMIN_COOKIE_NAME,
   adminCookieSecure,
@@ -53,6 +54,12 @@ async function handleAdmin(req: NextRequest) {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // mybenefitspa.com is the old name. Forward it permanently so search engines
+  // and old links land on bene-watch.com.
+  const moved = retiredHostRedirect(req.headers.get("host"), pathname, req.nextUrl.search);
+  if (moved) return NextResponse.redirect(moved, 301);
+
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
     return handleAdmin(req);
   }
